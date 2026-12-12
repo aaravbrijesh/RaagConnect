@@ -3,14 +3,14 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
 
 // src/lib/mcp/tools/list-events.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/supabase.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.76.1";
+import { createClient } from "npm:@supabase/supabase-js@2.76.1";
 function runtimeEnv(name) {
   const runtime = globalThis;
   return runtime.Deno?.env?.get?.(name) ?? runtime.process?.env?.[name];
@@ -81,7 +81,7 @@ var list_events_default = defineTool({
     }
     if (search?.trim()) query = query.ilike("title", `%${search.trim()}%`);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
       structuredContent: { events: data ?? [] }
@@ -90,7 +90,7 @@ var list_events_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-event.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z2 } from "npm:zod@^3.25.76";
 var get_event_default = defineTool2({
   name: "get_event",
@@ -104,7 +104,7 @@ var get_event_default = defineTool2({
     }
     const supabase = supabaseForUser(ctx);
     const { data: event, error } = await supabase.from("events").select("*").eq("id", event_id).maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     if (!event) return { content: [{ type: "text", text: "Event not found" }], isError: true };
     const { data: schedule } = await supabase.from("event_schedule").select("*").eq("event_id", event_id);
     const result = { ...event, schedule: schedule ?? [] };
@@ -116,7 +116,7 @@ var get_event_default = defineTool2({
 });
 
 // src/lib/mcp/tools/create-event.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z3 } from "npm:zod@^3.25.76";
 var create_event_default = defineTool3({
   name: "create_event",
@@ -147,7 +147,7 @@ var create_event_default = defineTool3({
       notes: input.notes ?? null,
       artist_id: input.artist_id ?? null
     }).select().maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data) }],
       structuredContent: { event: data }
@@ -156,7 +156,7 @@ var create_event_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-artists.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z4 } from "npm:zod@^3.25.76";
 var list_artists_default = defineTool4({
   name: "list_artists",
@@ -178,7 +178,7 @@ var list_artists_default = defineTool4({
     if (search?.trim()) query = query.ilike("name", `%${search.trim()}%`);
     if (genre?.trim()) query = query.ilike("genre", `%${genre.trim()}%`);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
       structuredContent: { artists: data ?? [] }
@@ -187,7 +187,7 @@ var list_artists_default = defineTool4({
 });
 
 // src/lib/mcp/tools/list-classes.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z5 } from "npm:zod@^3.25.76";
 var list_classes_default = defineTool5({
   name: "list_classes",
@@ -211,7 +211,7 @@ var list_classes_default = defineTool5({
     if (genre?.trim()) query = query.ilike("genre", `%${genre.trim()}%`);
     if (skill_level?.trim()) query = query.ilike("skill_level", `%${skill_level.trim()}%`);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
       structuredContent: { classes: data ?? [] }
@@ -220,7 +220,7 @@ var list_classes_default = defineTool5({
 });
 
 // src/lib/mcp/tools/my-bookings.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
 var my_bookings_default = defineTool6({
   name: "my_bookings",
   title: "My bookings",
@@ -246,7 +246,7 @@ var my_bookings_default = defineTool6({
 });
 
 // src/lib/mcp/tools/search-knowledge.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z6 } from "npm:zod@^3.25.76";
 var search_knowledge_default = defineTool7({
   name: "search_knowledge",
@@ -269,7 +269,7 @@ var search_knowledge_default = defineTool7({
     if (q) builder = builder.or(`title.ilike.%${q}%,content.ilike.%${q}%`);
     if (category?.trim()) builder = builder.ilike("category", `%${category.trim()}%`);
     const { data, error } = await builder;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
       structuredContent: { posts: data ?? [] }
@@ -292,5 +292,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.2/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.7.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

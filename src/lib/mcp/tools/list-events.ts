@@ -28,7 +28,7 @@ export default defineTool({
     }
     if (search?.trim()) query = query.ilike("title", `%${search.trim()}%`);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
       structuredContent: { events: data ?? [] },

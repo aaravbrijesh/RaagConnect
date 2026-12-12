@@ -35,7 +35,7 @@ export default defineTool({
       })
       .select()
       .maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: "Something went wrong. Please check your input and try again." }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data) }],
       structuredContent: { event: data },

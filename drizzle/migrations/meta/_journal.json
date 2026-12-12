@@ -8,6 +8,13 @@
       "when": 1792211250038,
       "tag": "0000_atomic_stripe_booking_fulfillment",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797097906512,
+      "tag": "0001_guard_booking_status_and_volunteer_slots",
+      "breakpoints": true
     }
   ]
 }
