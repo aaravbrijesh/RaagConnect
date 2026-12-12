@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Button } from "@/components/ui/button";
 import { useNavigate, NavLink } from "react-router-dom";
-import { Calendar, LogOut, Shield, Settings, Menu, X, GraduationCap, Wrench, Home, BookOpen } from "lucide-react";
+import { Calendar, LogOut, Shield, Settings, Menu, X, GraduationCap, Wrench, Home, BookOpen, Music2 } from "lucide-react";
 import logo from "@/assets/MusicConnectsLogo.png";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -92,6 +92,10 @@ export default function Nav() {
               <NavLink to="/" end className={navLinkClass}>
                 <Home className="h-4 w-4" />
                 Home
+              </NavLink>
+              <NavLink to="/practice" className={navLinkClass}>
+                <Music2 className="h-4 w-4" />
+                Practice
               </NavLink>
               <NavLink to="/events" className={navLinkClass}>
                 <Calendar className="h-4 w-4" />

@@ -31,6 +31,11 @@ import OAuthConsent from "./pages/OAuthConsent";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancelled from "./pages/PaymentCancelled";
 import NotFound from "./pages/NotFound";
+import Practice from "./pages/practice/Practice";
+import PracticeExercise from "./pages/practice/PracticeExercise";
+import AlaapPractice from "./pages/practice/AlaapPractice";
+import Bandishes from "./pages/practice/Bandishes";
+import BandishPractice from "./pages/practice/BandishPractice";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +73,11 @@ const App = () => (
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/create-artist-profile" element={<CreateArtistProfile />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+            <Route path="/practice" element={<Practice />} />
+            <Route path="/practice/alaap" element={<AlaapPractice />} />
+            <Route path="/practice/bandish/:id" element={<BandishPractice />} />
+            <Route path="/practice/:exercise" element={<PracticeExercise />} />
+            <Route path="/bandishes" element={<Bandishes />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

@@ -1,7 +1,12 @@
-# Payment verification
-- [x] Separate sandbox and live webhook secrets without overwriting existing production credentials.
-- [x] Enforce test-only Stripe operation and transactional booking fulfillment; test/live guard tests pass.
-- [ ] Verify published page metadata.
-- [ ] Confirm a class card booking exactly once; blocked because the previous organizer account is absent from the new sandbox, and signed webhook delivery is unverified.
-- [x] Verify Stripe operates in test mode using Stripe's checkout and endpoint records, without reading secret values.
-- [ ] Verify signed sandbox webhook HTTP 200; new secret saved, but no signed deliveries have reached the function. User must send a sandbox test event to the configured destination.
+# Roadmap — practice-at-home build
+Done: practice data storage; 24 raags; 60 sample songs + 4 sample bandishes; real tabla sounds; light tanpura; pitch tracking + feedback (tested); Practice home; 4 beginner exercises + pakad drills; Alaap practice + report; Bandish library + bandish practice with tabla.
+Next (not built yet):
+- [ ] Progress page (/progress): streak, raags practised, accuracy trend
+- [ ] Imitate Your Teacher (/practice/imitate) + teacher reference recording
+- [ ] Raag pages (/raags, /raags/:slug) and Song Library search
+- [ ] Find a Raag lookup + song requests/votes/suggestions; replace /raag-detector; Gemini as admin-only "AI GUESS — UNVERIFIED" (lock analyze-raag to admins)
+- [ ] Class hub: invite codes, join, assignments, student progress, recording review with timestamped comments; parent view
+- [ ] Teacher page tabs: Classes / Lessons / Events
+- [ ] Raag Circles + weekly challenge, follows
+- [ ] New homepage copy, events moved lower; pricing placeholder; PWA offline
+- [ ] Realistic tanpura: waiting on recordings for C–F from the user
