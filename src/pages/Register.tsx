@@ -22,7 +22,7 @@ const registerSchema = z.object({
 });
 
 export default function Register() {
-  const { registerUser, signInWithGoogle, authMessage, authLoading } = useAuth();
+  const { registerUser, signInWithGoogle, signInWithApple, authMessage, authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -76,6 +76,14 @@ export default function Register() {
   const handleGoogleSignUp = async () => {
     try {
       await signInWithGoogle();
+    } catch (err) {
+      // Error handled by context
+    }
+  };
+
+  const handleAppleSignUp = async () => {
+    try {
+      await signInWithApple();
     } catch (err) {
       // Error handled by context
     }
@@ -197,7 +205,7 @@ export default function Register() {
               </div>
             </div>
 
-            <AppleSignInOption />
+            <AppleSignInOption onContinue={handleAppleSignUp} disabled={authLoading} />
 
             <Button
               type="button"

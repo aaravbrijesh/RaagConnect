@@ -16,7 +16,7 @@ const loginSchema = z.object({
 });
 
 export default function Login() {
-  const { signInWithEmail, signInWithGoogle, continueAsGuest, authMessage, authLoading, user, session } = useAuth();
+  const { signInWithEmail, signInWithGoogle, signInWithApple, continueAsGuest, authMessage, authLoading, user, session } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -62,6 +62,14 @@ export default function Login() {
   const handleGoogle = async () => {
     try {
       await signInWithGoogle(nextPath);
+    } catch (err) {
+      // Error handled by context
+    }
+  };
+
+  const handleApple = async () => {
+    try {
+      await signInWithApple(nextPath);
     } catch (err) {
       // Error handled by context
     }
@@ -131,7 +139,7 @@ export default function Login() {
               </div>
             </div>
 
-            <AppleSignInOption />
+            <AppleSignInOption onContinue={handleApple} disabled={authLoading} />
 
             <Button
               type="button"

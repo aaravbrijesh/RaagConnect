@@ -27,5 +27,6 @@ Earlier unrelated follow-up:
 - Stripe sandbox end-to-end verification still requires organizer onboarding in the configured sandbox and a signed webhook confirmation test.
 
 Apple sign-in:
-- Completed: clearly unavailable Apple option on sign-in and sign-up, preserving Google and email.
-- Activation and end-to-end verification wait on the owner’s Apple Developer enrollment and credentials in Lovable Cloud.
+- Completed: active Continue with Apple button on sign-in and sign-up, using the owner's saved Apple Developer credentials and preserving Google and email.
+- Browser-verified: the login handoff returns 302 and opens Apple's Raag Connect Web sign-in page; the registration button is enabled and neither screen reports runtime errors.
+- A complete Apple account sign-in and return session still require the owner's Apple ID.

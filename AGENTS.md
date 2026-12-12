@@ -14,4 +14,4 @@
 - Unknown songs use library requests, never audio AI; the obsolete analyze-raag function is removed for v1.
 
 - Circle reads require explicit community opt-in, except authors retain their own reflections; scope cached circle queries to account and consent so turning participation off cannot retain other learners’ posts.
-- AppleSignInOption is shared by login and registration and remains disabled until the owner supplies Apple Developer credentials; do not enable managed Apple or modify existing Google authentication to prepare it.
+- AppleSignInOption is shared by login and registration and uses the owner's Apple Developer credentials through Supabase OAuth; do not switch to managed Apple or modify existing Google authentication.

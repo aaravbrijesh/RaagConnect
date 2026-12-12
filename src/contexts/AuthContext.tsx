@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 
 const SETTINGS_KEY = 'user_settings';
+const APPLE_REDIRECT_KEY = 'raag_apple_auth_redirect';
 
 const getStaySignedIn = (): boolean => {
   try {
@@ -25,6 +26,7 @@ interface AuthContextType {
   needsRoleSelection: boolean;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: (redirectPath?: string) => Promise<void>;
+  signInWithApple: (redirectPath?: string) => Promise<void>;
   registerUser: (email: string, password: string, role?: string) => Promise<void>;
   signOut: () => Promise<void>;
   continueAsGuest: () => void;
@@ -92,7 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         const provider = session.user.app_metadata?.provider;
-        setNeedsRoleSelection(!role && (provider === 'google' || provider === 'oauth'));
+        setNeedsRoleSelection(!role && (provider === 'google' || provider === 'apple' || provider === 'oauth'));
 
       } else {
         setIsSignedIn(false);
@@ -141,6 +143,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
 
+  useEffect(() => {
+    if (session?.user.app_metadata?.provider !== 'apple') return;
+
+    const intendedPath = sessionStorage.getItem(APPLE_REDIRECT_KEY);
+    sessionStorage.removeItem(APPLE_REDIRECT_KEY);
+    if (!intendedPath || !intendedPath.startsWith('/') || intendedPath.startsWith('//')) return;
+
+    const currentPath = `${window.location.pathname}${window.location.search}`;
+    if (intendedPath !== currentPath) {
+      window.location.replace(intendedPath);
+    }
+  }, [session]);
+
   const signInWithEmail = async (email: string, password: string) => {
     setAuthLoading(true);
     setAuthMessage('');
@@ -186,6 +201,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error) throw error;
     } catch (error: any) {
       setAuthMessage(error.message || 'Failed to sign in with Google');
+      throw error;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const signInWithApple = async (redirectPath?: string) => {
+    setAuthLoading(true);
+    setAuthMessage('');
+    try {
+      const safePath = redirectPath && redirectPath.startsWith('/') && !redirectPath.startsWith('//')
+        ? redirectPath
+        : '/';
+      sessionStorage.setItem(APPLE_REDIRECT_KEY, safePath);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'apple',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+    } catch (error: any) {
+      sessionStorage.removeItem(APPLE_REDIRECT_KEY);
+      setAuthMessage(error.message || 'Failed to sign in with Apple');
       throw error;
     } finally {
       setAuthLoading(false);
@@ -266,6 +305,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         needsRoleSelection,
         signInWithEmail,
         signInWithGoogle,
+        signInWithApple,
         registerUser,
         signOut,
         continueAsGuest,
