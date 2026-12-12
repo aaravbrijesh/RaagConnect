@@ -31,3 +31,5 @@ Apple sign-in:
 - Completed: active Continue with Apple button on sign-in and sign-up, using the owner's saved Apple Developer credentials and preserving Google and email.
 - Browser-verified: the login handoff returns 302 and opens Apple's Raag Connect Web sign-in page; the registration button is enabled and neither screen reports runtime errors.
 - A complete Apple account sign-in and return session still require the owner's Apple ID.
+
+- Review owner's "Fix first" audit list (Dec 12) and agree on which items to build
