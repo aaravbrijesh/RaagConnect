@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import AppleSignInOption from "@/components/AppleSignInOption";
+import GoogleSignInIcon from "@/components/GoogleSignInIcon";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Invalid email address").max(255, "Email too long"),
@@ -104,8 +105,9 @@ export default function Login() {
               variant="outline"
               onClick={handleGoogle}
               disabled={authLoading}
-              className="w-full h-12 sm:h-14 text-base sm:text-lg"
+              className="w-full h-12 text-base"
             >
+              <GoogleSignInIcon />
               Continue with Google
             </Button>
           </div>

@@ -1,7 +1,7 @@
 # Practice-at-home delivery
 
 Completed:
-- Mobile web UX: dynamic viewport and safe areas, visible-center tap verification, thumb navigation, scrollable pitch graph, device-specific phone guidance, and prominent Apple-first sign-in.
+- Mobile web UX: dynamic viewport and safe areas, visible-center tap verification, thumb navigation, scrollable pitch graph, device-specific phone guidance, and equal-weight Apple-first sign-in.
 - Progress: streak, raags practised, accuracy trend and recent practice.
 - Teacher reference recording and student imitation with tempo-aligned contours.
 - Raag reference pages and searchable Song Library with sample verification labels.

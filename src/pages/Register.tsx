@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Music, Eye, Calendar, EyeOff, GraduationCap } from 'lucide-react';
 import { z } from 'zod';
 import AppleSignInOption from '@/components/AppleSignInOption';
+import GoogleSignInIcon from '@/components/GoogleSignInIcon';
 
 const registerSchema = z.object({
   email: z.string().trim().email('Invalid email address').max(255, 'Email too long'),
@@ -113,8 +114,9 @@ export default function Register() {
               variant="outline"
               onClick={handleGoogleSignUp}
               disabled={authLoading}
-              className="w-full h-12 sm:h-14 text-base sm:text-lg"
+              className="w-full h-12 text-base"
             >
+              <GoogleSignInIcon />
               Continue with Google
             </Button>
           </div>
