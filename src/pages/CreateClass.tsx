@@ -167,9 +167,21 @@ export default function CreateClass() {
       toast.error('Title and genre are required');
       return;
     }
+    if (description.trim().length < 20) {
+      toast.error('Add a teacher bio and class description of at least 20 characters');
+      return;
+    }
     setLoading(true);
     try {
       const effectiveUserId = isAdmin && targetUserId ? targetUserId : user.id;
+      const { data: teacherProfile } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('user_id', effectiveUserId)
+        .maybeSingle();
+      if (!teacherProfile?.full_name?.trim()) {
+        throw new Error('Add the teacher’s full name in Settings before publishing this class');
+      }
       const classPayload: any = {
         user_id: effectiveUserId,
         title: title.trim(),
@@ -295,8 +307,8 @@ export default function CreateClass() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea id="description" value={description} onChange={e => setDescription(e.target.value)} placeholder="What will students learn?" rows={4} />
+                <Label htmlFor="description">Teacher bio and class description *</Label>
+                <Textarea id="description" value={description} onChange={e => setDescription(e.target.value)} placeholder="Introduce the teacher, their experience, and what students will learn (at least 20 characters)." rows={4} required minLength={20} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

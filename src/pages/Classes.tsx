@@ -16,6 +16,7 @@ import {
   Phone, ChevronRight, SlidersHorizontal, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { isCompleteClassListing } from '@/lib/publicDirectory';
 
 interface ClassItem {
   id: string;
@@ -34,7 +35,7 @@ interface ClassItem {
   schedule_details: string | null;
   created_at: string;
   slug?: string | null;
-  teacher_name?: string;
+  teacher_name?: string | null;
 }
 
 type SortKey = 'relevance' | 'price-asc' | 'price-desc' | 'newest' | 'name';
@@ -85,10 +86,9 @@ export default function Classes() {
       const nameMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
 
       setClasses(
-        data?.map((c) => ({
-          ...c,
-          teacher_name: nameMap.get(c.user_id) || 'Unknown Teacher',
-        })) || []
+        (data || [])
+          .map((c) => ({ ...c, teacher_name: nameMap.get(c.user_id) || null }))
+          .filter(isCompleteClassListing)
       );
     } catch (error: any) {
       toast.error('Failed to load classes');
@@ -251,7 +251,7 @@ export default function Classes() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="What are you looking for? e.g. Tabla, Khayal, teacher name"
+                placeholder="Search by instrument, style, or teacher name"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-10 h-12 md:border-0 md:rounded-none focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -298,11 +298,13 @@ export default function Classes() {
           {/* Listings */}
           <main className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{filtered.length}</span> listing
-                {filtered.length === 1 ? '' : 's'} found
-                {locationQuery && <> near "{locationQuery}"</>}
-              </p>
+              {!loading && (
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">{filtered.length}</span> listing
+                  {filtered.length === 1 ? '' : 's'} found
+                  {locationQuery && <> near "{locationQuery}"</>}
+                </p>
+              )}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground hidden sm:inline">Sort by</span>
                 <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
@@ -344,9 +346,11 @@ export default function Classes() {
             ) : filtered.length === 0 ? (
               <div className="text-center py-16 rounded-lg border border-dashed border-border">
                 <GraduationCap className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-lg text-muted-foreground">No listings found</p>
+                <p className="text-lg font-medium">{classes.length === 0 ? 'More classes coming soon' : 'No listings found'}</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Try a different search term or clear your filters.
+                  {classes.length === 0
+                    ? 'We only publish classes with a teacher name and bio. Please check back or contact us to list your class.'
+                    : 'Try a different search term or clear your filters.'}
                 </p>
               </div>
             ) : (

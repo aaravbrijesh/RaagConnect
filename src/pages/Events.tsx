@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, Ticket, Plus, Upload, Edit, Search, ArrowLeft, Music, Map } from 'lucide-react';
 import EventsMap from '@/components/EventsMap';
@@ -16,6 +16,7 @@ import Nav from '@/components/Nav';
 import { recordPath } from '@/lib/slug';
 import { useNavigate } from 'react-router-dom';
 import { fetchAllEventsWithRelations } from '@/lib/events';
+import { formatEventDate, formatEventTime } from '@/lib/publicDirectory';
 
 export default function Events() {
   const { user, session } = useAuth();
@@ -23,13 +24,13 @@ export default function Events() {
   const navigate = useNavigate();
   const [events, setEvents] = useState<any[]>([]);
   const [artists, setArtists] = useState<any[]>([]);
+  const [artistsLoading, setArtistsLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [artistSearchTerm, setArtistSearchTerm] = useState('');
   const [dateFilter, setDateFilter] = useState<DateFilter>('upcoming');
   const [sortBy, setSortBy] = useState<SortOption>('date-asc');
   const [locationFilter, setLocationFilter] = useState('');
-  const hasSetInitialDateFilter = useRef(false);
   const [showMap, setShowMap] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [mapRadius, setMapRadius] = useState(50);
@@ -49,19 +50,13 @@ export default function Events() {
       console.error(error);
     } else {
       setEvents(data || []);
-
-      if (!hasSetInitialDateFilter.current) {
-        const today = new Date().toISOString().split('T')[0];
-        const hasUpcoming = (data || []).some((e: any) => typeof e?.date === 'string' && e.date >= today);
-        if (!hasUpcoming) setDateFilter('past');
-        hasSetInitialDateFilter.current = true;
-      }
     }
 
     setLoading(false);
   };
 
   const fetchArtists = async () => {
+    setArtistsLoading(true);
     const { data, error } = await supabase
       .from('artists')
       .select('*')
@@ -72,6 +67,7 @@ export default function Events() {
     } else {
       setArtists(data || []);
     }
+    setArtistsLoading(false);
   };
 
   const filteredEvents = useMemo(() => {
@@ -161,9 +157,11 @@ export default function Events() {
           />
         </div>
 
-        <p className="text-sm text-muted-foreground mb-4">
-          {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
-        </p>
+        {!loading && (
+          <p className="text-sm text-muted-foreground mb-4">
+            {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
+          </p>
+        )}
 
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -188,33 +186,15 @@ export default function Events() {
                 onClick={() => navigate(`/events/${recordPath(event)}`)}
               >
                 <div className="flex flex-col sm:flex-row">
-                  <div className="relative w-full sm:w-48 h-36 overflow-hidden bg-muted shrink-0">
-                    {event.image_url ? (
+                  {event.image_url && (
+                    <div className="relative w-full sm:w-48 h-36 overflow-hidden bg-muted shrink-0">
                       <img
                         src={event.image_url}
                         alt={event.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Calendar className="h-8 w-8 text-muted-foreground/50" />
-                      </div>
-                    )}
-                    {(user?.id === event.user_id || isAdmin) && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="absolute top-2 right-2 h-7 px-2 opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/events/create?edit=${event.id}`);
-                        }}
-                      >
-                        <Edit className="h-3 w-3 mr-1" />
-                        Edit
-                      </Button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   
                   <div className="flex-1 p-4">
                     <div className="flex items-start justify-between gap-2 mb-1">
@@ -233,11 +213,11 @@ export default function Events() {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-3">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {formatEventDate(event.date)}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {event.time}
+                        {formatEventTime(event.time)}
                       </span>
                       {event.location_name && (
                         <span className="flex items-center gap-1">
@@ -247,15 +227,29 @@ export default function Events() {
                       )}
                     </div>
                     
-                    <Button 
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/events/${recordPath(event)}`);
-                      }}
-                    >
-                      View Details
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button 
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/events/${recordPath(event)}`);
+                        }}
+                      >
+                        View Details
+                      </Button>
+                      {(user?.id === event.user_id || isAdmin) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/events/create?edit=${event.id}`);
+                          }}
+                        >
+                          <Edit className="h-3 w-3 mr-1" /> Edit
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </Card>
@@ -266,9 +260,12 @@ export default function Events() {
             <p className="text-muted-foreground">No events found matching "{searchTerm}"</p>
           </div>
         ) : (
-          <div className="text-center py-12">
+          <div className="text-center py-12 rounded-lg border border-dashed">
             <Calendar className="h-12 w-12 mx-auto text-muted-foreground/50 mb-3" />
-            <p className="text-muted-foreground">No events found</p>
+            <p className="font-medium">{dateFilter === 'upcoming' ? 'No upcoming concerts yet. Check back soon.' : 'No events found'}</p>
+            {dateFilter === 'upcoming' && events.length > 0 && (
+              <Button variant="outline" className="mt-4" onClick={() => setDateFilter('past')}>Browse past events</Button>
+            )}
           </div>
         )}
 
@@ -379,7 +376,11 @@ export default function Events() {
             />
           </div>
 
-          {filteredArtists.length > 0 ? (
+          {artistsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Loading artists">
+              {[...Array(3)].map((_, i) => <Card key={i} className="h-64 animate-pulse bg-muted/40" />)}
+            </div>
+          ) : filteredArtists.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredArtists.map((artist, index) => (
                 <motion.div

@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import Nav from '@/components/Nav';
+import { formatEventTime } from '@/lib/publicDirectory';
 import EventDiscussion from '@/components/EventDiscussion';
 import BookingModal from '@/components/BookingModal';
 import BookingManagement from '@/components/BookingManagement';
@@ -250,7 +251,7 @@ export default function EventDetail() {
                 
                 <div className="flex items-center gap-3">
                   <Clock className="h-5 w-5 text-primary" />
-                  <span className="font-medium">{event.time}</span>
+                  <span className="font-medium">{formatEventTime(event.time)}</span>
                 </div>
                 
                 <div className="flex items-center gap-3">

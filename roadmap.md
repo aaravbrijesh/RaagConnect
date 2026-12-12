@@ -32,4 +32,18 @@ Apple sign-in:
 - Browser-verified: the login handoff returns 302 and opens Apple's Raag Connect Web sign-in page; the registration button is enabled and neither screen reports runtime errors.
 - A complete Apple account sign-in and return session still require the owner's Apple ID.
 
-- Review owner's "Fix first" audit list (Dec 12) and agree on which items to build
+## Fix-first audit (Dec 12)
+
+Waiting on owner:
+- Delete only the five listed E2E class records after confirmation of the exact deletion review; nothing has been deleted.
+
+Completed:
+- Events: honest upcoming empty state, full dates, 12-hour times, distinct generic titles, no empty event image boxes, no loading/count contradiction.
+- Footer and legal/contact links; real About and Artists pages; aliases for broken account links.
+- Classes: incomplete teacher listings hidden, Sitar category corrected, realistic search copy, teacher details, duration and booking guidance.
+- Songs: one library-level verification note, complete language filters, no repeated sample warnings.
+- Browser verification passed for all public fix-first flows; 39 tests passed.
+
+Already satisfied:
+- Homepage has no audio Detector card; its lookup links open Find a Raag.
+- The separate Candidates list is not present on the public site.

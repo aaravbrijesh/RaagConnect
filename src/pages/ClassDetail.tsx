@@ -25,6 +25,7 @@ import {
   Globe, User as UserIcon, Check, Mail, Pencil, Trash2
 } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
+import { isCompleteClassListing } from '@/lib/publicDirectory';
 
 interface AvailabilitySlot {
   id: string;
@@ -87,7 +88,7 @@ export default function ClassDetail() {
       setExistingBookings(bookingsData || []);
 
       const { data: profile } = await supabase.from('profiles').select('full_name').eq('user_id', classData.user_id).maybeSingle();
-      setTeacherName(profile?.full_name || 'Unknown Teacher');
+      setTeacherName(profile?.full_name || '');
 
       if (user) {
         setBookingEmail(user.email || '');
@@ -238,6 +239,19 @@ export default function ClassDetail() {
       toast.error('Failed to delete: ' + err.message);
     }
   };
+
+  if (!canManage && !isCompleteClassListing({ teacher_name: teacherName, description: cls.description })) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Nav />
+        <div className="container mx-auto px-4 py-16 text-center">
+          <h1 className="text-2xl font-semibold">This class listing is not available yet</h1>
+          <p className="mt-2 text-muted-foreground">We publish classes after a teacher name and bio have been added.</p>
+          <Button variant="outline" className="mt-4" onClick={() => navigate('/classes')}>Back to Classes</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -402,9 +416,12 @@ export default function ClassDetail() {
               {/* Details */}
               <Card>
                 <CardContent className="p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-foreground">Details</h3>
+                  <h3 className="text-sm font-semibold text-foreground">About the teacher & class</h3>
                   <div className="space-y-2.5 text-sm text-muted-foreground">
                     {cls.description && <p className="whitespace-pre-wrap">{cls.description}</p>}
+                    {availability[0]?.slot_duration_minutes && (
+                      <div className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 flex-shrink-0" /><span>{availability[0].slot_duration_minutes}-minute session</span></div>
+                    )}
                     {cls.location_name && (
                       <div className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 flex-shrink-0" /><span>{cls.location_name}</span></div>
                     )}
@@ -428,6 +445,9 @@ export default function ClassDetail() {
                 <CardContent className="p-6">
                   {availability.length > 0 || cls.class_mode === '1-on-1' ? (
                     <>
+                      <p className="mb-4 text-sm text-muted-foreground">
+                        Highlighted dates have open sessions in the next 30 days. Choose a date, then a time, and enter your details to request the booking.
+                      </p>
                       <ClassCalendarView
                         classId={classId}
                         availability={availability}
@@ -478,7 +498,7 @@ export default function ClassDetail() {
                             {format(selectedSlot.date, 'EEEE, MMMM d')}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            {selectedSlot.start_time} – {selectedSlot.end_time}
+                            {formatTime12h(selectedSlot.start_time)} – {formatTime12h(selectedSlot.end_time)}
                           </p>
                         </div>
                         <div className="space-y-3">
@@ -515,6 +535,11 @@ export default function ClassDetail() {
                             </span>
                           </div>
                         )}
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {teacherAcceptsCards && Number(cls.price) > 0
+                            ? 'Next, you’ll continue to secure checkout. Your booking is confirmed after payment.'
+                            : 'Next, you’ll see a confirmation and can add the session to your calendar.'}
+                        </p>
                         <Button className="w-full" onClick={handleBook} disabled={booking}>
                           {booking ? (
                             <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {teacherAcceptsCards && Number(cls.price) > 0 ? 'Redirecting to secure checkout…' : 'Booking…'}</>
@@ -535,9 +560,12 @@ export default function ClassDetail() {
               {/* Details */}
               <Card>
                 <CardContent className="p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-foreground">Details</h3>
+                  <h3 className="text-sm font-semibold text-foreground">About the teacher & class</h3>
                   <div className="space-y-2.5 text-sm text-muted-foreground">
                     {cls.description && <p className="whitespace-pre-wrap">{cls.description}</p>}
+                    {availability[0]?.slot_duration_minutes && (
+                      <div className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 flex-shrink-0" /><span>{availability[0].slot_duration_minutes}-minute session</span></div>
+                    )}
                     {cls.location_name && (
                       <div className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 flex-shrink-0" /><span>{cls.location_name}</span></div>
                     )}

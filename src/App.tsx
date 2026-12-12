@@ -20,7 +20,10 @@ import CreateEvent from "./pages/CreateEvent";
 import SelectArtistForEvent from "./pages/SelectArtistForEvent";
 import CreateArtistForEvent from "./pages/CreateArtistForEvent";
 import ArtistDetail from "./pages/ArtistDetail";
+import Artists from "./pages/Artists";
 import About from "./pages/About";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import Classes from "./pages/Classes";
 import CreateClass from "./pages/CreateClass";
 import ClassDetail from "./pages/ClassDetail";
@@ -52,6 +55,7 @@ import Circles from './pages/learning/Circles';
 import Plans from './pages/learning/Plans';
 import ImitateTeacher from './pages/practice/ImitateTeacher';
 import PracticeSync from './components/learning/PracticeSync';
+import SiteFooter from './components/SiteFooter';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -65,6 +69,7 @@ const App = () => (
           <PracticeSync />
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/artists" element={<Artists />} />
             <Route path="/artists/:id" element={<ArtistDetail />} />
             <Route path="/events" element={<Events />} />
             <Route path="/events/:id" element={<EventDetail />} />
@@ -73,6 +78,10 @@ const App = () => (
             <Route path="/events/create/createartist" element={<CreateArtistForEvent />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/my-class" element={<Navigate to="/class-hub" replace />} />
+            <Route path="/signin" element={<Navigate to="/login" replace />} />
             <Route path="/classes" element={<Classes />} />
             <Route path="/classes/create" element={<CreateClass />} />
             <Route path="/classes/:id" element={<ClassDetail />} />
@@ -113,6 +122,7 @@ const App = () => (
             <Route path="/bandishes" element={<Bandishes />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <SiteFooter />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
