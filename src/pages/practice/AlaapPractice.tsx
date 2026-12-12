@@ -14,7 +14,8 @@ import { MicSession, type PitchFrame } from '@/lib/audio/mic';
 import { analyseAlaap, packContour, type AlaapReport } from '@/lib/practice/analysis';
 import { saveAttempt, uploadPracticeAudio } from '@/lib/practice/save';
 import { useAuth } from '@/contexts/AuthContext';
-import { useJoinedClasses } from '@/hooks/useMyClasses';
+import { usePracticeClass } from '@/hooks/usePracticeClass';
+import PracticeClassPicker from '@/components/practice/PracticeClassPicker';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { ArrowLeft, Mic, Square, Send } from 'lucide-react';
@@ -26,7 +27,7 @@ export default function AlaapPractice() {
   const [s, update] = usePracticeSettings();
   const tanpura = useTanpura(s);
   const { user } = useAuth();
-  const { data: classes } = useJoinedClasses(user?.id);
+  const { classes, classId, setClassId, locked } = usePracticeClass(user?.id, params.get('assignment'));
   useEffect(() => { const r = params.get('raag'); if (r && getRaag(r)) update({ raag: r }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const raag = getRaag(s.raag) ?? getRaag('yaman')!;
   const inClass = (classes?.length ?? 0) > 0;
@@ -44,6 +45,7 @@ export default function AlaapPractice() {
   const audio = useRef<HTMLAudioElement>(null);
   const blobUrl = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob]);
   useEffect(() => () => { void mic.current?.stop(); }, []);
+  useEffect(() => () => { if (blobUrl) URL.revokeObjectURL(blobUrl); }, [blobUrl]);
 
   const start = async () => {
     setError(null); setReport(null); setFrames([]); setBlob(null); setRecId(null); setSent(false);
@@ -72,18 +74,21 @@ export default function AlaapPractice() {
     if (!user) return;
     void saveAttempt(user.id, { raag: raag.slug, system: s.system, exercise: 'alaap', level: s.level, sa: s.sa, details: { inRaagPct: r.inRaagPct, outOfRaag: r.outOfRaag.length, duration: r.durationSec } as never, assignment_id: params.get('assignment') });
     const path = share && b ? await uploadPracticeAudio(user.id, b) : null;
-    const { data } = await supabase.from('practice_recordings').insert({
+    if (share && b && !path) { setError("Audio could not upload. Your teacher has not received this recording."); return; }
+    const { data, error: saveError } = await supabase.from('practice_recordings').insert({
       user_id: user.id, raag: raag.slug, exercise: 'alaap', sa: s.sa, duration_sec: r.durationSec, contour: packContour(fs) as never,
-      summary: r as never, audio_path: path, shared_with_teacher: share && inClass, class_id: share && inClass ? classes![0].id : null, assignment_id: params.get('assignment'),
+      summary: r as never, audio_path: path, shared_with_teacher: share && inClass, class_id: share && inClass ? classId : null, assignment_id: params.get('assignment'),
     }).select('id').single();
     setRecId(data?.id ?? null);
-    if (share && inClass) setSent(true);
+    if (saveError) setError("Could not save the recording. Your teacher has not received it.");
+    if (!saveError && share && inClass) setSent(true);
   };
 
   const sendToTeacher = async () => {
     if (!user || !recId || !blob || !classes?.[0]) return;
     const path = await uploadPracticeAudio(user.id, blob);
-    const { error: e } = await supabase.from('practice_recordings').update({ audio_path: path, shared_with_teacher: true, class_id: classes[0].id }).eq('id', recId);
+    if (!path) { toast.error("Audio could not upload. Please try again online."); return; }
+    const { error: e } = await supabase.from('practice_recordings').update({ audio_path: path, shared_with_teacher: true, class_id: classId }).eq('id', recId);
     if (e) toast.error('Could not send it. Please try again.'); else { setSent(true); toast.success('Sent to your teacher'); }
   };
 
@@ -109,6 +114,7 @@ export default function AlaapPractice() {
           )}
           {inClass && !report && <div className="flex items-center gap-2"><Switch id="share" checked={share} onCheckedChange={setShare} disabled={recording} /><Label htmlFor="share">Save this alaap for my teacher</Label></div>}
         </div>
+        {inClass && <PracticeClassPicker classes={classes} classId={classId} setClassId={setClassId} disabled={recording || locked || sent} />}
         {error && <p className="text-destructive">{error}</p>}
 
         <PitchGraph frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 12 : undefined} marks={outMarks} onSeek={blobUrl ? seek : undefined} height={260} />

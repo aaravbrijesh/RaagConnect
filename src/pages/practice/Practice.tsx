@@ -10,6 +10,7 @@ import { EXERCISES, type Level } from '@/lib/music/exercises';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyAssignments } from '@/hooks/useMyClasses';
 import { getRaag } from '@/lib/music/raags';
+import { assignmentPath } from '@/lib/practice/progress';
 import { BarChart3, ChevronRight, Headphones, ClipboardList } from 'lucide-react';
 
 const LEVELS: { id: Level; label: string }[] = [
@@ -57,7 +58,7 @@ export default function Practice() {
           <section className="rounded-xl border bg-card p-4 space-y-3">
             <h2 className="font-semibold flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" /> Homework from your teacher</h2>
             {due.map((a) => (
-              <Link key={a.id} to={`${exercisePath(a.exercise)}${a.exercise === 'bandish' && a.bandish_id ? `/${a.bandish_id}` : ''}${a.exercise === 'imitate' && a.reference_id ? `/${a.reference_id}` : ''}?raag=${a.raag}&assignment=${a.id}`}
+              <Link key={a.id} to={assignmentPath(a)}
                 className="flex items-center justify-between rounded-lg border p-3 hover:bg-secondary">
                 <div>
                   <p className="font-medium">{a.title}</p>

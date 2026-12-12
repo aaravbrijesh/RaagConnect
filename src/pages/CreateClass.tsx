@@ -21,7 +21,7 @@ import LocationAutocomplete from '@/components/LocationAutocomplete';
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export default function CreateClass() {
-  const { user } = useAuth();
+  const { user, authLoading } = useAuth();
   const { isArtist, isOrganizer, isAdmin, hasRole } = useUserRoles(user?.id);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -31,11 +31,11 @@ export default function CreateClass() {
 
   // Redirect to login if not authenticated
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       toast.error('Please sign in to create or edit a class');
       navigate('/login');
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const [loading, setLoading] = useState(false);
   const [loadingEdit, setLoadingEdit] = useState(!!editId);

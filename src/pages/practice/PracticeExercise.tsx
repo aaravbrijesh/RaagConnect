@@ -17,7 +17,8 @@ import { MicSession, type PitchFrame } from '@/lib/audio/mic';
 import { scoreAttempt, compareContours, packContour, type AttemptResult } from '@/lib/practice/analysis';
 import { saveAttempt, uploadPracticeAudio } from '@/lib/practice/save';
 import { useAuth } from '@/contexts/AuthContext';
-import { useJoinedClasses } from '@/hooks/useMyClasses';
+import { usePracticeClass } from '@/hooks/usePracticeClass';
+import PracticeClassPicker from '@/components/practice/PracticeClassPicker';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Mic, Play, Repeat, Square, RotateCcw } from 'lucide-react';
 import NotFound from '../NotFound';
@@ -31,7 +32,7 @@ export default function PracticeExercise() {
   const [s, update] = usePracticeSettings();
   const tanpura = useTanpura(s);
   const { user } = useAuth();
-  const { data: classes } = useJoinedClasses(user?.id);
+  const { classes, classId, setClassId, locked } = usePracticeClass(user?.id, params.get('assignment'));
   useEffect(() => { const r = params.get('raag'); if (r && getRaag(r) && r !== s.raag) update({ raag: r }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const raag = getRaag(s.raag) ?? getRaag('yaman')!;
   const ex = exercise as ExerciseId;
@@ -61,6 +62,7 @@ export default function PracticeExercise() {
 
   const listen = async () => {
     setError(null); setResult(null); setPhase('listening');
+    if (s.tanpuraOn && !tanpura.playing) await tanpura.start();
     loopRef.current = loop;
     do {
       const p = playPhrase(seq, s.sa, beatSec, setActive);
@@ -87,6 +89,7 @@ export default function PracticeExercise() {
     const session = mic.current; if (!session) return;
     mic.current = null;
     const blob = await session.stop();
+    tanpura.stop();
     const fs = session.frames;
     // align to the first voiced frame
     const first = fs.find((f) => f.c !== null)?.t ?? 0;
@@ -109,7 +112,7 @@ export default function PracticeExercise() {
         await supabase.from('practice_recordings').insert({
           user_id: user.id, raag: raag.slug, exercise: ex, sa: s.sa, duration_sec: aligned[aligned.length - 1]?.t ?? 0,
           contour: packContour(aligned) as never, summary: { score: r.score, tip: r.tip } as never, audio_path: path,
-          shared_with_teacher: true, class_id: classes[0].id, assignment_id: params.get('assignment'),
+          shared_with_teacher: true, class_id: classId, assignment_id: params.get('assignment'),
         });
       }
     }
@@ -172,7 +175,7 @@ export default function PracticeExercise() {
             <p className="text-sm text-muted-foreground">{result.notesCorrect} of {result.notesTotal} notes in place{contourMatch !== null ? ` · your line matched ${contourMatch}% of the phrase` : ''}</p>
             <Button size="lg" className="h-14 px-8 text-lg gap-2" onClick={sing}><RotateCcw className="h-5 w-5" /> Try again</Button>
             {!user && <p className="text-sm text-muted-foreground"><Link to="/login" className="underline">Sign in</Link> to keep your progress.</p>}
-            {user && saved === false && <p className="text-sm text-muted-foreground">You're offline — we'll save this when you're back online.</p>}
+            {user && saved === false && <p className="text-sm text-muted-foreground">This attempt is waiting to sync. Reconnect or try again when your connection is back.</p>}
           </section>
         )}
 
@@ -183,6 +186,7 @@ export default function PracticeExercise() {
         {user && classes && classes.length > 0 && (
           <div className="flex items-center gap-2"><Switch id="share" checked={shareAudio} onCheckedChange={setShareAudio} /><Label htmlFor="share">Save my recording so my teacher can hear it</Label></div>
         )}
+        {classes.length > 0 && <PracticeClassPicker classes={classes} classId={classId} setClassId={setClassId} disabled={phase === 'singing' || locked} />}
       </main>
     </div>
   );

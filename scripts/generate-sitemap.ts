@@ -1,6 +1,7 @@
 // Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
 import { writeFileSync } from "fs";
 import { resolve } from "path";
+import { RAAGS } from "../src/lib/music/raags";
 
 const BASE_URL = "https://raagconnect.com";
 const API = "https://sjwtmymfdtirwrycneup.supabase.co/rest/v1";
@@ -14,9 +15,15 @@ const entries: Entry[] = [
   { path: "/events", changefreq: "daily", priority: "0.9" },
   { path: "/classes", changefreq: "weekly", priority: "0.8" },
   { path: "/knowledge", changefreq: "weekly", priority: "0.7" },
-  { path: "/raag-detector", changefreq: "monthly", priority: "0.7" },
+  { path: "/practice", changefreq: "monthly", priority: "0.9" },
+  { path: "/find-raag", changefreq: "weekly", priority: "0.8" },
+  { path: "/songs", changefreq: "weekly", priority: "0.8" },
+  { path: "/raags", changefreq: "monthly", priority: "0.8" },
+  { path: "/plans", changefreq: "monthly", priority: "0.5" },
   { path: "/about", changefreq: "monthly", priority: "0.5" },
 ];
+
+for (const r of RAAGS) entries.push({ path: `/raags/${r.slug}`, changefreq: "monthly", priority: "0.7" });
 
 async function rows(table: string): Promise<{ id: string; slug: string | null }[]> {
   try {

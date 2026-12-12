@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { idColumn } from '@/lib/slug';
 import Seo from '@/components/Seo';
 import { supabase } from '@/integrations/supabase/client';
@@ -299,6 +299,7 @@ export default function ClassDetail() {
             <div className="min-w-0">
               <p className="text-sm text-muted-foreground">{teacherName}</p>
               <h1 className="text-2xl font-bold text-foreground leading-tight">{cls.title}</h1>
+              <Button asChild variant="outline" className="mt-3"><Link to={`/class-hub/${cls.id}`}>Homework & practice workspace</Link></Button>
               <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
                 {cls.price != null && (
                   <span className="flex items-center gap-1">

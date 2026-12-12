@@ -28,6 +28,7 @@ export default function Bandishes() {
   const qc = useQueryClient();
   const [form, setForm] = useState(empty);
   const [open, setOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const { data, isLoading, error } = useQuery({
     queryKey: ['bandishes', raagFilter],
     queryFn: async () => {
@@ -38,10 +39,10 @@ export default function Bandishes() {
   });
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('bandishes').insert({ ...form, created_by: user!.id, is_sample: false });
+      const { error } = editId ? await supabase.from('bandishes').update(form).eq('id',editId) : await supabase.from('bandishes').insert({ ...form, created_by: user!.id, is_sample: false });
       if (error) throw error;
     },
-    onSuccess: () => { toast.success('Bandish added'); setForm(empty); setOpen(false); qc.invalidateQueries({ queryKey: ['bandishes'] }); },
+    onSuccess: () => { toast.success(editId ? 'Bandish updated' : 'Bandish added'); setEditId(null); setForm(empty); setOpen(false); qc.invalidateQueries({ queryKey: ['bandishes'] }); qc.invalidateQueries({ queryKey: ['bandish'] }); },
     onError: () => toast.error('Could not add the bandish.'),
   });
   const f = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: k === 'tempo_bpm' || k === 'mukhda_beat' ? Number(e.target.value) : e.target.value });
@@ -63,7 +64,7 @@ export default function Bandishes() {
         {error && <p className="text-destructive">Couldn't load bandishes.</p>}
         <div className="space-y-3">
           {data?.map((b) => (
-            <Link key={b.id} to={`/practice/bandish/${b.id}`} className="block rounded-2xl border bg-card p-5 hover:border-primary">
+            <div key={b.id} className="rounded-2xl border bg-card p-5"><Link to={`/practice/bandish/${b.id}`} className="block hover:text-primary">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-semibold">{b.title}</h2>
                 <Badge variant="outline">{b.khayal_type === 'bada' ? 'Bada khayal' : 'Chota khayal'}</Badge>
@@ -71,7 +72,7 @@ export default function Bandishes() {
               </div>
               <p className="text-sm text-muted-foreground">{getRaag(b.raag)?.name ?? b.raag} · {getTaal(b.taal).name} ({getTaal(b.taal).beats}) · {LAYA_LABEL[b.laya] ?? b.laya}</p>
               {b.sthayi_devanagari && <p className="mt-2 text-base">{b.sthayi_devanagari}</p>}
-            </Link>
+            </Link>{(isAdmin || b.created_by === user?.id) && <Button variant="outline" className="mt-3" onClick={() => { setEditId(b.id); setForm({ title:b.title,raag:b.raag,taal:b.taal,laya:b.laya,khayal_type:b.khayal_type,tempo_bpm:b.tempo_bpm,mukhda_beat:b.mukhda_beat,sthayi_devanagari:b.sthayi_devanagari??'',sthayi_translit:b.sthayi_translit??'',antara_devanagari:b.antara_devanagari??'',antara_translit:b.antara_translit??'',notes:b.notes??'' }); setOpen(true); }}>Edit bandish</Button>}</div>
           ))}
           {data?.length === 0 && <p className="text-muted-foreground">No bandishes for this raag yet.</p>}
         </div>
@@ -80,7 +81,7 @@ export default function Bandishes() {
           <section className="rounded-2xl border bg-card p-5 space-y-4">
             {!open ? <Button onClick={() => setOpen(true)} className="gap-2"><Plus className="h-4 w-4" /> Add a bandish</Button> : (
               <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-                <h2 className="text-lg font-semibold">Add a bandish</h2>
+                <h2 className="text-lg font-semibold">{editId ? "Edit bandish" : "Add a bandish"}</h2>
                 <div className="space-y-1"><Label htmlFor="bt">Title</Label><Input id="bt" required value={form.title} onChange={f('title')} /></div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="space-y-1"><Label>Raag</Label><Select value={form.raag} onValueChange={(v) => setForm({ ...form, raag: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{RAAGS.map((r) => <SelectItem key={r.slug} value={r.slug}>{r.name}</SelectItem>)}</SelectContent></Select></div>
@@ -96,7 +97,7 @@ export default function Bandishes() {
                   <div className="space-y-1"><Label htmlFor="at">Antara (transliteration)</Label><Textarea id="at" value={form.antara_translit} onChange={f('antara_translit')} /></div>
                 </div>
                 <div className="space-y-1"><Label htmlFor="bn">Notes for students</Label><Textarea id="bn" value={form.notes} onChange={f('notes')} /></div>
-                <div className="flex gap-2"><Button type="submit" disabled={add.isPending}>Save bandish</Button><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button></div>
+                <div className="flex gap-2"><Button type="submit" disabled={add.isPending}>Save bandish</Button><Button type="button" variant="ghost" onClick={() => {setOpen(false);setEditId(null);setForm(empty);}}>Cancel</Button></div>
               </form>
             )}
           </section>

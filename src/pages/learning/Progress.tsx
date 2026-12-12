@@ -1,0 +1,12 @@
+import { Link } from 'react-router-dom';
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import LearningLayout, { QueryState } from '@/components/learning/LearningLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAttempts } from '@/hooks/useLearningData';
+import { summarizeProgress } from '@/lib/practice/progress';
+import { getRaag } from '@/lib/music/raags';
+import { Button } from '@/components/ui/button';
+export default function Progress() {
+ const {user}=useAuth();const q=useAttempts(user?.id);const summary=summarizeProgress(q.data??[]);
+ return <LearningLayout title="My progress" description="A little practice, every day. Your own progress, not a competition." privatePage><QueryState loading={q.isLoading} error={q.error}/><div className="grid grid-cols-3 gap-3">{[[summary.streak,'day streak'],[summary.raags,'raags practised'],[summary.sessions,'sessions']].map(([n,label])=><div key={label} className="rounded-xl border bg-card p-5"><p className="text-3xl font-bold text-primary">{n}</p><p className="text-sm text-muted-foreground">{label}</p></div>)}</div><section className="rounded-xl border bg-card p-5"><h2 className="text-xl font-semibold mb-3">Pitch accuracy over time</h2>{summary.trend.length?<div aria-label="Pitch accuracy trend"><ResponsiveContainer width="100%" height={220}><LineChart data={summary.trend}><XAxis dataKey="date"/><YAxis domain={[0,100]}/><Tooltip/><Line dataKey="accuracy" stroke="hsl(var(--primary))" strokeWidth={3}/></LineChart></ResponsiveContainer></div>:<p className="text-muted-foreground">Try a short exercise to start your accuracy trend. Alaap and bandish show facts, not grades.</p>}</section><section className="space-y-3"><h2 className="text-xl font-semibold">Recent practice</h2>{q.data?.length===0&&<p>No practice saved yet. Start with four notes.</p>}{q.data?.slice(0,30).map(a=><div key={a.id} className="rounded-xl border bg-card p-4"><div className="flex justify-between gap-3"><Link className="font-semibold text-primary" to={`/raags/${a.raag}`}>{getRaag(a.raag)?.name??a.raag}</Link><time className="text-sm text-muted-foreground">{new Date(a.created_at).toLocaleString()}</time></div><p className="text-sm">{a.exercise.replace(/-/g,' ')}{a.pitch_accuracy!==null?` · ${a.pitch_accuracy}% pitch accuracy`:' · Teacher review needed'}</p>{a.tip&&<p className="mt-1 text-muted-foreground">{a.tip}</p>}</div>)}</section><Button asChild><Link to="/practice">Start practising</Link></Button></LearningLayout>;
+}

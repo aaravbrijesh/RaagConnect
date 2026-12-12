@@ -13,7 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { usePracticeSettings } from '@/hooks/usePracticeSettings';
 import { useTanpura } from '@/hooks/useTanpura';
 import { useAuth } from '@/contexts/AuthContext';
-import { useJoinedClasses } from '@/hooks/useMyClasses';
+import { usePracticeClass } from '@/hooks/usePracticeClass';
+import PracticeClassPicker from '@/components/practice/PracticeClassPicker';
 import { getRaag, raagPitchClasses } from '@/lib/music/raags';
 import { getTaal, LAYA_LABEL } from '@/lib/music/taals';
 import { TablaPlayer, loadTablaSamples } from '@/lib/audio/tabla';
@@ -31,7 +32,7 @@ export default function BandishPractice() {
   const [params] = useSearchParams();
   const [s, update] = usePracticeSettings();
   const { user } = useAuth();
-  const { data: classes } = useJoinedClasses(user?.id);
+  const { classes, classId, setClassId, locked } = usePracticeClass(user?.id, params.get('assignment'));
   const { data: b, isLoading } = useQuery({
     queryKey: ['bandish', id], enabled: !!id,
     queryFn: async () => { const { data, error } = await supabase.from('bandishes').select('*').eq('id', id!).maybeSingle(); if (error) throw error; return data; },
@@ -60,6 +61,7 @@ export default function BandishPractice() {
   useEffect(() => { void loadTablaSamples().catch(() => setError('Tabla sounds could not load. Check your connection.')); return () => { tabla.current?.stop(); void mic.current?.stop(); }; }, []);
   useEffect(() => { tabla.current?.setBpm(bpm); }, [bpm]);
 
+  useEffect(() => () => { if (blobUrl) URL.revokeObjectURL(blobUrl); }, [blobUrl]);
   const startTabla = async () => {
     const t = new TablaPlayer(taal, bpm);
     t.onBeat = (n) => setBeat(n);
@@ -72,7 +74,7 @@ export default function BandishPractice() {
   const record = async () => {
     setError(null); setTaalReport(null); setRaagReport(null); setFrames([]); setBlobUrl(null); antaraAt.current = null;
     const live: PitchFrame[] = [];
-    const session = new MicSession(s.sa, (f) => { live.push(f); if (live.length % 4 === 0) setFrames(live.slice()); });
+    const session = new MicSession(s.sa, (f) => { live.push(f); if (live.length % 4 === 0) setFrames(live.slice()); if (f.t >= 300) void stop(); });
     try { await session.start({ record: true }); } catch { setError('Please allow the microphone so we can hear you sing.'); return; }
     mic.current = session;
     if (!tanpura.playing) await tanpura.start();
@@ -96,11 +98,14 @@ export default function BandishPractice() {
     if (!user) return;
     void saveAttempt(user.id, { raag: raag.slug, system: s.system, exercise: 'bandish', level: s.level, sa: s.sa, score: null, details: { bandish_id: id, samHitPct: tr.samHitPct, inRaagPct: rr.inRaagPct } as never, assignment_id: params.get('assignment') });
     const path = share && inClass && blob ? await uploadPracticeAudio(user.id, blob) : null;
-    await supabase.from('practice_recordings').insert({
+    if (share && blob && !path) { setError("Audio could not upload. Your teacher has not received this recording."); return; }
+    const { error: saveError } = await supabase.from('practice_recordings').insert({
       user_id: user.id, raag: raag.slug, exercise: 'bandish', sa: s.sa, duration_sec: rr.durationSec, contour: packContour(fs) as never,
       summary: { ...rr, taal: tr, bandish_id: id, bandish_title: b?.title } as never, audio_path: path, shared_with_teacher: share && inClass,
-      class_id: share && inClass ? classes![0].id : null, assignment_id: params.get('assignment'),
+      class_id: share && inClass ? classId : null, assignment_id: params.get('assignment'),
     });
+    if (saveError) setError('Could not save this recording. Please try again online.');
+    else if (share && inClass) setError('Sent to your teacher. Find feedback in My class.');
   };
   const seek = (t: number) => { if (audio.current) { audio.current.currentTime = t; void audio.current.play(); } };
 
@@ -161,7 +166,8 @@ export default function BandishPractice() {
           )}
           {inClass && !recording && <div className="flex items-center gap-2"><Switch id="share-b" checked={share} onCheckedChange={setShare} /><Label htmlFor="share-b">Save this bandish for my teacher</Label></div>}
         </div>
-        {error && <p className="text-destructive">{error}</p>}
+        {inClass && <PracticeClassPicker classes={classes} classId={classId} setClassId={setClassId} disabled={recording || locked} />}
+        {error && <p role="status">{error}</p>}
 
         <PitchGraph frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 10 : undefined}
           marks={taalReport?.cycles.map((c) => ({ at: c.at, label: c.samHit ? '✕' : '✕?' }))} onSeek={blobUrl ? seek : undefined} />

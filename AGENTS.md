@@ -6,3 +6,9 @@
 - Tabla is always real CC0 samples (src/assets/tabla); never synthesise tabla. Realistic tanpura uses recorded files listed in TANPURA_SAMPLES, falling back to the synthesised light tanpura.
 - Raag definitions live in src/lib/music/raags.ts (static); songs, bandishes and user data live in the database.
 - Advanced results never show a single artistry score; they show objective facts plus "Teacher review needed".
+- Learning and library pages use LearningLayout and TanStack Query; mutations invalidate affected class, progress and review keys, so private information stays scoped to the signed-in user.
+- Offline uses vite-plugin-pwa generateSW and src/lib/offline.ts as its sole guarded registrar; only public pages and hashed assets are cached, never Cloud API requests or private recordings.
+- The practice outbox is temporary and account-scoped with stable attempt UUIDs; conflict-ignore retries prevent duplicated progress and cross-account attribution.
+- Teacher imitation bounds DTW input while preserving original frame indices, so long takes cannot allocate an unbounded comparison matrix.
+- Song approval and invitation code resolution use narrow authenticated database functions; community participation requires an explicit 13+ opt-in and displays no public learner identity.
+- Unknown songs use library requests, never audio AI; the obsolete analyze-raag function is removed for v1.

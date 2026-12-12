@@ -1,0 +1,6 @@
+import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
+import {useAuth} from '@/contexts/AuthContext';
+import {supabase} from '@/integrations/supabase/client';
+import {Button} from '@/components/ui/button';
+import {toast} from 'sonner';
+export default function FollowArtist({id}:{id:string}){const {user}=useAuth();const qc=useQueryClient();const q=useQuery({queryKey:['artist-follow',id,user?.id],enabled:!!user,queryFn:async()=>{const {data,error}=await supabase.from('artist_follows').select('artist_id').eq('artist_id',id).eq('user_id',user!.id).maybeSingle();if(error)throw error;return data;}});const follow=useMutation({mutationFn:async()=>{if(!user)throw Error();const result=q.data?await supabase.from('artist_follows').delete().eq('artist_id',id).eq('user_id',user.id):await supabase.from('artist_follows').insert({artist_id:id,user_id:user.id});if(result.error)throw result.error;},onSuccess:()=>qc.invalidateQueries({queryKey:['artist-follow',id]}),onError:()=>toast.error('Could not update follow.')});return <Button variant="outline" disabled={follow.isPending} onClick={()=>user?follow.mutate():toast.info('Sign In to follow this artist')}>{q.data?'Following artist':'Follow artist / teacher'}</Button>;}

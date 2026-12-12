@@ -19,7 +19,8 @@ export function useMyAssignments(userId: string | undefined) {
     queryKey: ['my-assignments', userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data: m } = await supabase.from('class_members').select('class_id').eq('user_id', userId!);
+      const { data: m, error: memberError } = await supabase.from('class_members').select('class_id').eq('user_id', userId!);
+      if (memberError) throw memberError;
       const ids = (m ?? []).map((x) => x.class_id);
       if (!ids.length) return [];
       const { data, error } = await supabase.from('class_assignments').select('*, classes(title)').in('class_id', ids).order('due_date', { ascending: true, nullsFirst: false });

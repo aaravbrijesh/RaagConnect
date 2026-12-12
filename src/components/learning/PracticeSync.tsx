@@ -1,0 +1,5 @@
+import {useEffect,useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
+import {useAuth} from '@/contexts/AuthContext';
+import {flushAttempts} from '@/lib/practice/save';
+export default function PracticeSync(){const {user}=useAuth();const qc=useQueryClient();const [online,setOnline]=useState(navigator.onLine);useEffect(()=>{const changed=()=>{setOnline(navigator.onLine);if(user&&navigator.onLine)void flushAttempts(user.id);};const saved=()=>{['practice-attempts','class-progress','parent-progress'].forEach(k=>qc.invalidateQueries({queryKey:[k]}));};window.addEventListener('online',changed);window.addEventListener('offline',changed);window.addEventListener('practice-saved',saved);changed();return()=>{window.removeEventListener('online',changed);window.removeEventListener('offline',changed);window.removeEventListener('practice-saved',saved);};},[user,qc]);return !online?<div role="status" className="border-b bg-secondary px-4 py-2 text-center text-sm">Offline practice · Saved exercises sync when you reconnect. Classes and song requests need internet.</div>:null;}

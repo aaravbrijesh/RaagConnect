@@ -1,0 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+export function useSongs() { return useQuery({ queryKey:['songs'], queryFn:async()=>{ const {data,error}=await supabase.from('songs').select('*').order('title'); if(error)throw error;return data??[]; } }); }
+export function useAttempts(userId: string | undefined) { return useQuery({ queryKey:['practice-attempts',userId],enabled:!!userId,queryFn:async()=>{const {data,error}=await supabase.from('practice_attempts').select('id,created_at,raag,exercise,pitch_accuracy,notes_correct,notes_total,tip,assignment_id').eq('user_id',userId!).order('created_at',{ascending:false});if(error)throw error;return data??[];} }); }
+export function useOwnedClasses(userId:string|undefined) { return useQuery({queryKey:['owned-classes',userId],enabled:!!userId,queryFn:async()=>{const {data,error}=await supabase.from('classes').select('id,title,slug,user_id,class_mode').eq('user_id',userId!).order('title');if(error)throw error;return data??[];} }); }

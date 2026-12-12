@@ -66,6 +66,7 @@ export default function TeacherDashboard() {
           <div>
             <h1 className="text-3xl font-bold">Your teaching</h1>
             <p className="text-muted-foreground">Manage your classes and student bookings.</p>
+            <Button variant="link" className="px-0" onClick={() => navigate('/teacher')}>Classes, Lessons & Events →</Button>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => navigate('/settings')} className="gap-2">

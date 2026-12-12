@@ -29,6 +29,13 @@
       "when": 1797104555902,
       "tag": "0003_seed_song_library",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797106165129,
+      "tag": "0004_practice_invites_community_and_moderation",
+      "breakpoints": true
     }
   ]
 }

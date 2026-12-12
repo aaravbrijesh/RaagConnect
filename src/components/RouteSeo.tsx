@@ -3,8 +3,8 @@ import Seo from "./Seo";
 
 const PAGES: Record<string, { title: string; description: string; noindex?: boolean }> = {
   "/": {
-    title: "Raag Connect — Indian Classical Music Events, Artists & Classes",
-    description: "Discover Hindustani classical concerts, artists and music teachers near you. Book events, find classes and identify raags with AI.",
+    title: "Raag Connect — Learn & Practice Indian Classical Music",
+    description: "Find the raag behind a song you love. Practice Hindustani and Carnatic music at home and learn with a teacher.",
   },
   "/events": {
     title: "Upcoming Indian Classical Concerts — Raag Connect",
@@ -18,10 +18,6 @@ const PAGES: Record<string, { title: string; description: string; noindex?: bool
     title: "Indian Classical Music Knowledge — Raag Connect",
     description: "Learn about raags, forms, instruments and history from the Raag Connect community.",
   },
-  "/raag-detector": {
-    title: "AI Raag Detector — Identify a Raag from a Song | Raag Connect",
-    description: "Hum or upload a song and let AI identify the raag, explaining the notes that gave it away.",
-  },
   "/about": {
     title: "About Raag Connect",
     description: "Raag Connect brings together listeners, artists, organizers and teachers of Indian classical music.",
@@ -33,6 +29,7 @@ const PAGES: Record<string, { title: string; description: string; noindex?: bool
 /** Default per-route metadata; detail pages render their own <Seo> which overrides this. */
 export default function RouteSeo() {
   const { pathname } = useLocation();
+  if (/^\/(practice|progress|raags|songs|find-raag|class-hub|teacher|recordings|parent|circles|plans)(\/|$)/.test(pathname)) return null;
   const page = PAGES[pathname];
   if (page) return <Seo {...page} path={pathname} />;
   // Detail pages render their own <Seo>; don't render a fallback that would override it.

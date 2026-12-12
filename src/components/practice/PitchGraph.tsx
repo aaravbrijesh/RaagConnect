@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PitchFrame } from '@/lib/audio/mic';
 import { swaraLabel, tokenForPitchClass, type System } from '@/lib/music/swaras';
 
@@ -44,15 +44,28 @@ export default function PitchGraph({ frames, targets = [], reference, allowed, m
   const refPath = useMemo(() => (reference ? toPath(reference) : ''), [reference, t0, span, lo, hi]); // eslint-disable-line react-hooks/exhaustive-deps
   const grid: number[] = [];
   for (let c = lo; c <= hi; c += 100) grid.push(c);
+  const view = useRef({ zoom:1, offset:0, span:1, end:1, canZoom:false });
+  const moved = useRef(false);
+  const pointers = useRef(new Map<number,{x:number;y:number}>());
+  const zoomAt = (next:number, fraction:number) => {
+    const v=view.current; const z=Math.max(1,Math.min(32,next)); const newSpan=v.end/z;
+    const nextOffset=Math.max(0,Math.min(v.end-newSpan,v.offset+fraction*(v.span-newSpan)));
+    view.current={...v,zoom:z,span:newSpan,offset:nextOffset};setZoom(z);setOffset(nextOffset);
+  };
+  view.current={zoom,offset:t0,span,end,canZoom:!windowSec&&!follow&&end>10};
+  useEffect(()=>{const el=ref.current;if(!el)return;const wheel=(e:WheelEvent)=>{const v=view.current;if(!v.canZoom)return;e.preventDefault();const rect=el.getBoundingClientRect();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);zoomAt(v.zoom*Math.exp(-dy*0.0015),(e.clientX-rect.left)/rect.width);};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[]);
+  const pointerDown=(e:React.PointerEvent<SVGSVGElement>)=>{if(!view.current.canZoom)return;moved.current=false;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);};
+  const pointerMove=(e:React.PointerEvent<SVGSVGElement>)=>{const old=pointers.current.get(e.pointerId);if(!old)return;const rect=e.currentTarget.getBoundingClientRect();const before=[...pointers.current.values()];pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=[...pointers.current.values()];if(Math.abs(e.clientX-old.x)+Math.abs(e.clientY-old.y)>3)moved.current=true;if(after.length===2){const distance=(a:{x:number;y:number},b:{x:number;y:number})=>Math.hypot(a.x-b.x,a.y-b.y);const ratio=distance(after[0],after[1])/Math.max(1,distance(before[0],before[1]));zoomAt(view.current.zoom*ratio,((after[0].x+after[1].x)/2-rect.left)/rect.width);}else if(after.length===1&&view.current.zoom>1){const v=view.current;const next=Math.max(0,Math.min(v.end-v.span,v.offset-(e.clientX-old.x)/rect.width*v.span));view.current={...v,offset:next};setOffset(next);}};
+  const pointerUp=(e:React.PointerEvent<SVGSVGElement>)=>{pointers.current.delete(e.pointerId);};
   const click = (e: React.MouseEvent) => {
-    if (!onSeek || !ref.current) return;
+    if (!onSeek || !ref.current || moved.current) return;
     const r = ref.current.getBoundingClientRect();
     onSeek(t0 + ((e.clientX - r.left) / r.width) * span);
   };
   const canZoom = !windowSec && !follow && end > 10;
   return (
     <div className="space-y-2">
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full rounded-lg border bg-card touch-none" style={{ height }} onClick={click} role="img" aria-label="Pitch graph">
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full rounded-lg border bg-card touch-none" style={{ height }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={click} role="img" aria-label="Pitch graph">
         {grid.map((c) => {
           const pc = ((Math.round(c / 100) % 12) + 12) % 12;
           const inRaag = !allowed || allowed.has(pc);
@@ -73,8 +86,8 @@ export default function PitchGraph({ frames, targets = [], reference, allowed, m
         {reference && <span className="flex items-center gap-1"><span className="inline-block h-1 w-4 rounded bg-foreground/50" /> Teacher</span>}
         {canZoom && (
           <span className="ml-auto flex items-center gap-2">
-            <button type="button" className="rounded border px-3 py-1" onClick={() => setZoom((z) => Math.max(1, z / 2))}>Zoom out</button>
-            <button type="button" className="rounded border px-3 py-1" onClick={() => setZoom((z) => Math.min(32, z * 2))}>Zoom in</button>
+            <button type="button" className="rounded border px-3 py-1" onClick={() => zoomAt(zoom / 2, 0.5)}>Zoom out</button>
+            <button type="button" className="rounded border px-3 py-1" onClick={() => zoomAt(zoom * 2, 0.5)}>Zoom in</button>
             {zoom > 1 && <input type="range" min={0} max={Math.max(0, end - span)} step={0.5} value={t0} onChange={(e) => setOffset(Number(e.target.value))} aria-label="Scroll through the take" />}
           </span>
         )}

@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      artist_follows: {
+        Row: {
+          artist_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          artist_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_follows_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artists: {
         Row: {
           bio: string | null
@@ -639,6 +666,25 @@ export type Database = {
           slug?: string | null
           title?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_preferences: {
+        Row: {
+          created_at: string
+          over_13: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          over_13?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          over_13?: boolean
           user_id?: string
         }
         Relationships: []
@@ -1877,6 +1923,19 @@ export type Database = {
           _session_id: string
         }
         Returns: boolean
+      }
+      join_practice_class: {
+        Args: { _code: string; _display_name?: string }
+        Returns: string
+      }
+      link_practice_parent: { Args: { _code: string }; Returns: string }
+      moderate_raag_suggestion: {
+        Args: { _approve: boolean; _id: string }
+        Returns: undefined
+      }
+      resolve_song_request: {
+        Args: { _id: string; _raag: string; _why?: string }
+        Returns: string
       }
       slugify: { Args: { _txt: string }; Returns: string }
       unique_slug: {

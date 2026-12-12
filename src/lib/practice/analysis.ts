@@ -235,7 +235,10 @@ export function analyseTaal(frames: PitchFrame[], firstBeat: number, beatSec: nu
 export interface CompareResult { path: [number, number][]; divergences: { start: number; end: number; avgCents: number }[]; matchPct: number }
 
 export function compareContours(ref: PitchFrame[], you: PitchFrame[], thresholdCents = 30, minSec = 0.5): CompareResult {
-  const a = ref.filter((f) => f.c !== null), b = you.filter((f) => f.c !== null);
+  // Bound DTW memory for long takes while keeping the original frame indexes in the returned path.
+  const sample = (frames: PitchFrame[]) => { const voiced = frames.map((f, index) => ({ f, index })).filter(({ f }) => f.c !== null); const step = Math.max(1, Math.ceil(voiced.length / 800)); return voiced.filter((_, i) => i % step === 0 || i === voiced.length - 1); };
+  const ar = sample(ref), br = sample(you);
+  const a = ar.map(x => x.f), b = br.map(x => x.f);
   const n = a.length, m = b.length;
   if (!n || !m) return { path: [], divergences: [], matchPct: 0 };
   const band = Math.max(20, Math.floor(Math.max(n, m) * 0.3));
@@ -268,11 +271,11 @@ export function compareContours(ref: PitchFrame[], you: PitchFrame[], thresholdC
   };
   for (const [pi, pj] of path) {
     const d = dist(a[pi].c!, b[pj].c!);
-    if (d > thresholdCents) { if (runStart === null) runStart = a[pi].t; runSum += d; runN++; }
-    else { good++; flush(a[pi].t); }
+    if (d > thresholdCents) { if (runStart === null) runStart = b[pj].t; runSum += d; runN++; }
+    else { good++; flush(b[pj].t); }
   }
-  flush(a[n - 1].t);
-  return { path, divergences, matchPct: Math.round((good / path.length) * 100) };
+  flush(b[m - 1].t);
+  return { path: path.map(([i,j]) => [ar[i].index, br[j].index] as [number,number]), divergences, matchPct: Math.round((good / path.length) * 100) };
 }
 
 /** Compress a contour for storage: [t, c] pairs, rounded. */

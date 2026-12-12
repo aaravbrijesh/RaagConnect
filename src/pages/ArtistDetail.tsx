@@ -27,6 +27,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import Nav from '@/components/Nav';
+import FollowArtist from '@/components/learning/FollowArtist';
 
 export default function ArtistDetail() {
   const { id } = useParams();
@@ -308,6 +309,7 @@ export default function ArtistDetail() {
                   <h1 className="text-4xl md:text-5xl font-bold mb-2 text-foreground">
                     {artist.name}
                   </h1>
+                  <FollowArtist id={artist.id} />
                   <Badge className="bg-primary/90 backdrop-blur-sm text-lg px-4 py-1">
                     {artist.genre}
                   </Badge>
