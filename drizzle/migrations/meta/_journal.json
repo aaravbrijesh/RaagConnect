@@ -36,6 +36,13 @@
       "when": 1797106165129,
       "tag": "0004_practice_invites_community_and_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797107084663,
+      "tag": "0005_gate_circle_reads_by_community_opt_in",
+      "breakpoints": true
     }
   ]
 }

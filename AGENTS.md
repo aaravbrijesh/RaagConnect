@@ -12,3 +12,5 @@
 - Teacher imitation bounds DTW input while preserving original frame indices, so long takes cannot allocate an unbounded comparison matrix.
 - Song approval and invitation code resolution use narrow authenticated database functions; community participation requires an explicit 13+ opt-in and displays no public learner identity.
 - Unknown songs use library requests, never audio AI; the obsolete analyze-raag function is removed for v1.
+
+- Circle reads require explicit community opt-in, except authors retain their own reflections; scope cached circle queries to account and consent so turning participation off cannot retain other learners’ posts.
