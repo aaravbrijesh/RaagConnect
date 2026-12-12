@@ -90,20 +90,43 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-start sm:items-center justify-center p-4 py-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <div className="bg-card rounded-xl p-8 shadow-lg border border-border">
+        <div className="bg-card rounded-xl p-6 sm:p-8 shadow-lg border border-border">
           <h1 className="text-2xl font-semibold text-center mb-1">
             Create an account
           </h1>
           <p className="text-center text-muted-foreground mb-6 text-sm">
             Join the classical music community
           </p>
+
+          <div className="space-y-3">
+            <AppleSignInOption onContinue={handleAppleSignUp} disabled={authLoading} />
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleGoogleSignUp}
+              disabled={authLoading}
+              className="w-full h-12 sm:h-14 text-base sm:text-lg"
+            >
+              Continue with Google
+            </Button>
+          </div>
+
+          <div className="relative my-5">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-card px-2 text-muted-foreground">or use email</span>
+            </div>
+          </div>
 
           <form onSubmit={handleRegister} className="space-y-3">
             <Input
@@ -112,6 +135,7 @@ export default function Register() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
               disabled={authLoading}
+              className="h-12 text-base"
             />
 
             <div className="relative">
@@ -121,13 +145,13 @@ export default function Register() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password (6+ characters)"
                 disabled={authLoading}
-                className="pr-10"
+                className="h-12 pr-12 text-base"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -140,13 +164,13 @@ export default function Register() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm Password"
                 disabled={authLoading}
-                className="pr-10"
+                className="h-12 pr-12 text-base"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -178,7 +202,7 @@ export default function Register() {
                         type="button"
                         size="sm"
                         variant={role === v ? 'default' : 'outline'}
-                        className="gap-1"
+                        className="min-h-11 gap-1"
                         onClick={() => setRole(role === v ? 'viewer' : v)}
                       >
                         <Icon className="h-4 w-4" /> {label}
@@ -190,33 +214,10 @@ export default function Register() {
               )}
             </div>
 
-            <Button type="submit" className="w-full" disabled={authLoading}>
+            <Button type="submit" className="h-12 w-full text-base" disabled={authLoading}>
               {authLoading ? 'Creating account...' : 'Create Account'}
             </Button>
           </form>
-
-          <div className="mt-5 space-y-3">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border"></div>
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-card px-2 text-muted-foreground">or</span>
-              </div>
-            </div>
-
-            <AppleSignInOption onContinue={handleAppleSignUp} disabled={authLoading} />
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleGoogleSignUp}
-              disabled={authLoading}
-              className="w-full"
-            >
-              Continue with Google
-            </Button>
-          </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Already have an account?{' '}

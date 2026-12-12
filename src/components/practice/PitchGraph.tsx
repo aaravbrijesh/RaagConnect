@@ -65,7 +65,7 @@ export default function PitchGraph({ frames, targets = [], reference, allowed, m
   const canZoom = !windowSec && !follow && end > 10;
   return (
     <div className="space-y-2">
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full rounded-lg border bg-card touch-none" style={{ height }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={click} role="img" aria-label="Pitch graph">
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full rounded-lg border bg-card" style={{ height, touchAction: 'pan-y pinch-zoom' }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClick={click} role="img" aria-label="Pitch graph">
         {grid.map((c) => {
           const pc = ((Math.round(c / 100) % 12) + 12) % 12;
           const inRaag = !allowed || allowed.has(pc);
@@ -86,8 +86,8 @@ export default function PitchGraph({ frames, targets = [], reference, allowed, m
         {reference && <span className="flex items-center gap-1"><span className="inline-block h-1 w-4 rounded bg-foreground/50" /> Teacher</span>}
         {canZoom && (
           <span className="ml-auto flex items-center gap-2">
-            <button type="button" className="rounded border px-3 py-1" onClick={() => zoomAt(zoom / 2, 0.5)}>Zoom out</button>
-            <button type="button" className="rounded border px-3 py-1" onClick={() => zoomAt(zoom * 2, 0.5)}>Zoom in</button>
+            <button type="button" className="min-h-11 rounded border px-4 py-2" onClick={() => zoomAt(zoom / 2, 0.5)}>Zoom out</button>
+            <button type="button" className="min-h-11 rounded border px-4 py-2" onClick={() => zoomAt(zoom * 2, 0.5)}>Zoom in</button>
             {zoom > 1 && <input type="range" min={0} max={Math.max(0, end - span)} step={0.5} value={t0} onChange={(e) => setOffset(Number(e.target.value))} aria-label="Scroll through the take" />}
           </span>
         )}

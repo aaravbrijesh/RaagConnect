@@ -4,6 +4,7 @@ import Seo from '@/components/Seo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PracticeControls from '@/components/practice/PracticeControls';
+import PhoneTips from '@/components/practice/PhoneTips';
 import { usePracticeSettings } from '@/hooks/usePracticeSettings';
 import { useTanpura } from '@/hooks/useTanpura';
 import { EXERCISES, type Level } from '@/lib/music/exercises';
@@ -40,6 +41,8 @@ export default function Practice() {
           <h1 className="text-3xl md:text-4xl font-bold">Learn a raag. Sing it back.<br />Get better every day.</h1>
           <p className="text-muted-foreground">Your teacher teaches. We help you practice between lessons.</p>
         </header>
+
+        <PhoneTips />
 
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Level">
           {LEVELS.map((l) => (

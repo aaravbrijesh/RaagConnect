@@ -40,8 +40,8 @@ export default function PracticeControls({ s, update, tanpura, compact, allRaags
         </div>
       </div>
       <div className="rounded-xl border bg-card p-4 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <Button type="button" size="lg" variant={tanpura.playing ? 'default' : 'outline'} className="h-12 gap-2" onClick={tanpura.toggle}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <Button type="button" size="lg" variant={tanpura.playing ? 'default' : 'outline'} className="h-12 w-full gap-2 sm:w-auto" onClick={tanpura.toggle}>
             {tanpura.playing ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
             Tanpura {tanpura.playing ? 'on' : 'off'}
           </Button>
@@ -52,7 +52,7 @@ export default function PracticeControls({ s, update, tanpura, compact, allRaags
           </div>
         </div>
         {!realistic && !compact && <p className="text-xs text-muted-foreground">Realistic (recorded) tanpura is coming soon for this Sa. You're hearing the light tanpura.</p>}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2"><Label className="text-xs">Volume</Label><Slider value={[s.tanpuraVolume]} min={0} max={1} step={0.05} onValueChange={([v]) => update({ tanpuraVolume: v })} /></div>
           <div className="space-y-2"><Label className="text-xs">Tempo</Label><Slider value={[s.tanpuraTempo]} min={0.6} max={1.5} step={0.05} onValueChange={([v]) => update({ tanpuraTempo: v })} /></div>
         </div>

@@ -81,20 +81,43 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-start sm:items-center justify-center p-4 py-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <div className="bg-card rounded-xl p-8 shadow-lg border border-border">
+        <div className="bg-card rounded-xl p-6 sm:p-8 shadow-lg border border-border">
           <h1 className="text-2xl font-semibold text-center mb-1">
             Welcome back
           </h1>
           <p className="text-center text-muted-foreground mb-6 text-sm">
             Sign in to Raag Connect
           </p>
+
+          <div className="space-y-3">
+            <AppleSignInOption onContinue={handleApple} disabled={authLoading} />
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleGoogle}
+              disabled={authLoading}
+              className="w-full h-12 sm:h-14 text-base sm:text-lg"
+            >
+              Continue with Google
+            </Button>
+          </div>
+
+          <div className="relative my-5">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-card px-2 text-muted-foreground">or use email</span>
+            </div>
+          </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-3">
             <Input
@@ -103,6 +126,7 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
               disabled={authLoading}
+              className="h-12 text-base"
             />
 
             <div className="relative">
@@ -112,55 +136,32 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 disabled={authLoading}
-                className="pr-10"
+                className="h-12 pr-12 text-base"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
 
-            <Button type="submit" className="w-full" disabled={authLoading}>
+            <Button type="submit" className="h-12 w-full text-base" disabled={authLoading}>
               {authLoading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
-          <div className="mt-5 space-y-3">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border"></div>
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-card px-2 text-muted-foreground">or</span>
-              </div>
-            </div>
-
-            <AppleSignInOption onContinue={handleApple} disabled={authLoading} />
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleGoogle}
-              disabled={authLoading}
-              className="w-full"
-            >
-              Continue with Google
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleGuestContinue}
-              disabled={authLoading}
-              className="w-full text-muted-foreground"
-            >
-              Continue as Guest
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={handleGuestContinue}
+            disabled={authLoading}
+            className="mt-3 min-h-12 w-full text-muted-foreground"
+          >
+            Continue as Guest
+          </Button>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Don't have an account?{" "}
