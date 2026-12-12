@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
+import AppleSignInOption from "@/components/AppleSignInOption";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Invalid email address").max(255, "Email too long"),
@@ -129,6 +130,8 @@ export default function Login() {
                 <span className="bg-card px-2 text-muted-foreground">or</span>
               </div>
             </div>
+
+            <AppleSignInOption />
 
             <Button
               type="button"

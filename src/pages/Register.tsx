@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Music, Eye, Calendar, EyeOff, GraduationCap } from 'lucide-react';
 import { z } from 'zod';
+import AppleSignInOption from '@/components/AppleSignInOption';
 
 const registerSchema = z.object({
   email: z.string().trim().email('Invalid email address').max(255, 'Email too long'),
@@ -195,6 +196,8 @@ export default function Register() {
                 <span className="bg-card px-2 text-muted-foreground">or</span>
               </div>
             </div>
+
+            <AppleSignInOption />
 
             <Button
               type="button"

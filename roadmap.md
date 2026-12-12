@@ -25,3 +25,7 @@ Blocked on user media:
 
 Earlier unrelated follow-up:
 - Stripe sandbox end-to-end verification still requires organizer onboarding in the configured sandbox and a signed webhook confirmation test.
+
+Apple sign-in:
+- Completed: clearly unavailable Apple option on sign-in and sign-up, preserving Google and email.
+- Activation and end-to-end verification wait on the owner’s Apple Developer enrollment and credentials in Lovable Cloud.
