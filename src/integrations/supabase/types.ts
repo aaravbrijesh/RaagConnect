@@ -94,6 +94,67 @@ export type Database = {
         }
         Relationships: []
       }
+      bandishes: {
+        Row: {
+          antara_devanagari: string | null
+          antara_translit: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_sample: boolean
+          khayal_type: string
+          laya: string
+          mukhda_beat: number
+          notes: string | null
+          raag: string
+          sthayi_devanagari: string | null
+          sthayi_translit: string | null
+          taal: string
+          tempo_bpm: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          antara_devanagari?: string | null
+          antara_translit?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_sample?: boolean
+          khayal_type?: string
+          laya?: string
+          mukhda_beat?: number
+          notes?: string | null
+          raag: string
+          sthayi_devanagari?: string | null
+          sthayi_translit?: string | null
+          taal: string
+          tempo_bpm?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          antara_devanagari?: string | null
+          antara_translit?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_sample?: boolean
+          khayal_type?: string
+          laya?: string
+          mukhda_beat?: number
+          notes?: string | null
+          raag?: string
+          sthayi_devanagari?: string | null
+          sthayi_translit?: string | null
+          taal?: string
+          tempo_bpm?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           amount: number
@@ -158,6 +219,37 @@ export type Database = {
           },
         ]
       }
+      circle_posts: {
+        Row: {
+          author_name: string | null
+          body: string
+          created_at: string
+          id: string
+          is_challenge_entry: boolean
+          raag: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          is_challenge_entry?: boolean
+          raag: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          is_challenge_entry?: boolean
+          raag?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       class_announcements: {
         Row: {
           class_id: string
@@ -187,6 +279,57 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "class_announcements_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_assignments: {
+        Row: {
+          bandish_id: string | null
+          class_id: string
+          created_at: string
+          due_date: string | null
+          exercise: string
+          id: string
+          instructions: string | null
+          raag: string
+          reference_id: string | null
+          teacher_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          bandish_id?: string | null
+          class_id: string
+          created_at?: string
+          due_date?: string | null
+          exercise: string
+          id?: string
+          instructions?: string | null
+          raag: string
+          reference_id?: string | null
+          teacher_id: string
+          title: string
+        }
+        Update: {
+          bandish_id?: string | null
+          class_id?: string
+          created_at?: string
+          due_date?: string | null
+          exercise?: string
+          id?: string
+          instructions?: string | null
+          raag?: string
+          reference_id?: string | null
+          teacher_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_assignments_class_id_fkey"
             columns: ["class_id"]
             isOneToOne: false
             referencedRelation: "classes"
@@ -312,6 +455,69 @@ export type Database = {
             columns: ["stripe_payment_id"]
             isOneToOne: false
             referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_invites: {
+        Row: {
+          class_id: string
+          code: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          code?: string
+          created_at?: string
+        }
+        Update: {
+          class_id?: string
+          code?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_invites_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: true
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_members: {
+        Row: {
+          class_id: string
+          created_at: string
+          display_name: string | null
+          id: string
+          invite_code: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          invite_code?: string | null
+          user_id: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          invite_code?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_members_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
             referencedColumns: ["id"]
           },
         ]
@@ -915,6 +1121,50 @@ export type Database = {
         }
         Relationships: []
       }
+      parent_codes: {
+        Row: {
+          code: string
+          created_at: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          created_at?: string
+          student_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          student_id?: string
+        }
+        Relationships: []
+      }
+      parent_links: {
+        Row: {
+          code: string | null
+          created_at: string
+          id: string
+          parent_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          parent_id: string
+          student_id: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          parent_id?: string
+          student_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           buyer_email: string | null
@@ -1025,12 +1275,135 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_attempts: {
+        Row: {
+          assignment_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          exercise: string
+          id: string
+          level: string
+          notes_correct: number | null
+          notes_total: number | null
+          pitch_accuracy: number | null
+          raag: string
+          sa: string
+          score: number | null
+          stars: number | null
+          system: string
+          tip: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          exercise: string
+          id?: string
+          level?: string
+          notes_correct?: number | null
+          notes_total?: number | null
+          pitch_accuracy?: number | null
+          raag: string
+          sa?: string
+          score?: number | null
+          stars?: number | null
+          system?: string
+          tip?: string | null
+          user_id: string
+        }
+        Update: {
+          assignment_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          exercise?: string
+          id?: string
+          level?: string
+          notes_correct?: number | null
+          notes_total?: number | null
+          pitch_accuracy?: number | null
+          raag?: string
+          sa?: string
+          score?: number | null
+          stars?: number | null
+          system?: string
+          tip?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      practice_recordings: {
+        Row: {
+          assignment_id: string | null
+          audio_path: string | null
+          class_id: string | null
+          contour: NonNullable<Json>
+          created_at: string
+          duration_sec: number
+          exercise: string
+          id: string
+          raag: string
+          sa: string
+          shared_with_teacher: boolean
+          summary: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id?: string | null
+          audio_path?: string | null
+          class_id?: string | null
+          contour?: NonNullable<Json>
+          created_at?: string
+          duration_sec?: number
+          exercise: string
+          id?: string
+          raag: string
+          sa?: string
+          shared_with_teacher?: boolean
+          summary?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          assignment_id?: string | null
+          audio_path?: string | null
+          class_id?: string | null
+          contour?: NonNullable<Json>
+          created_at?: string
+          duration_sec?: number
+          exercise?: string
+          id?: string
+          raag?: string
+          sa?: string
+          shared_with_teacher?: boolean
+          summary?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_recordings_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "class_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "practice_recordings_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
           email: string | null
           full_name: string | null
           id: string
+          plan: string
           updated_at: string
           user_id: string
         }
@@ -1040,6 +1413,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          plan?: string
           updated_at?: string
           user_id: string
         }
@@ -1048,6 +1422,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          plan?: string
           updated_at?: string
           user_id?: string
         }
@@ -1087,6 +1462,110 @@ export type Database = {
         }
         Relationships: []
       }
+      raag_follows: {
+        Row: {
+          created_at: string
+          raag: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          raag: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          raag?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      raag_suggestions: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string | null
+          request_id: string | null
+          song_id: string | null
+          status: string
+          suggested_raag: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          request_id?: string | null
+          song_id?: string | null
+          status?: string
+          suggested_raag: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          request_id?: string | null
+          song_id?: string | null
+          status?: string
+          suggested_raag?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raag_suggestions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "song_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "raag_suggestions_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recording_comments: {
+        Row: {
+          at_seconds: number
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          recording_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_seconds?: number
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          recording_id: string
+        }
+        Update: {
+          at_seconds?: number
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          recording_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recording_comments_recording_id_fkey"
+            columns: ["recording_id"]
+            isOneToOne: false
+            referencedRelation: "practice_recordings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_content: {
         Row: {
           content: NonNullable<Json>
@@ -1115,6 +1594,127 @@ export type Database = {
         }
         Relationships: []
       }
+      song_request_votes: {
+        Row: {
+          created_at: string
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "song_request_votes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "song_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      song_requests: {
+        Row: {
+          artist: string | null
+          created_at: string
+          id: string
+          requested_by: string
+          song_id: string | null
+          status: string
+          title: string
+          vote_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          artist?: string | null
+          created_at?: string
+          id?: string
+          requested_by: string
+          song_id?: string | null
+          status?: string
+          title: string
+          vote_count?: number
+        }
+        Update: {
+          artist?: string | null
+          created_at?: string
+          id?: string
+          requested_by?: string
+          song_id?: string | null
+          status?: string
+          title?: string
+          vote_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "song_requests_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      songs: {
+        Row: {
+          added_by: string | null
+          composer: string | null
+          created_at: string
+          film: string | null
+          id: string
+          language: string
+          raag: string
+          singer: string | null
+          spotify_url: string | null
+          system: string
+          title: string
+          verification: string
+          why_fits: string | null
+          youtube_query: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          composer?: string | null
+          created_at?: string
+          film?: string | null
+          id?: string
+          language?: string
+          raag: string
+          singer?: string | null
+          spotify_url?: string | null
+          system?: string
+          title: string
+          verification?: string
+          why_fits?: string | null
+          youtube_query?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          composer?: string | null
+          created_at?: string
+          film?: string | null
+          id?: string
+          language?: string
+          raag?: string
+          singer?: string | null
+          spotify_url?: string | null
+          system?: string
+          title?: string
+          verification?: string
+          why_fits?: string | null
+          youtube_query?: string | null
+        }
+        Relationships: []
+      }
       stripe_webhook_events: {
         Row: {
           id: string
@@ -1133,6 +1733,54 @@ export type Database = {
           type?: string
         }
         Relationships: []
+      }
+      teacher_references: {
+        Row: {
+          audio_path: string | null
+          class_id: string
+          contour: NonNullable<Json>
+          created_at: string
+          duration_sec: number
+          id: string
+          raag: string
+          sa: string
+          teacher_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path?: string | null
+          class_id: string
+          contour?: NonNullable<Json>
+          created_at?: string
+          duration_sec?: number
+          id?: string
+          raag: string
+          sa?: string
+          teacher_id: string
+          title: string
+        }
+        Update: {
+          audio_path?: string | null
+          class_id?: string
+          contour?: NonNullable<Json>
+          created_at?: string
+          duration_sec?: number
+          id?: string
+          raag?: string
+          sa?: string
+          teacher_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_references_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

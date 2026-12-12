@@ -15,6 +15,20 @@
       "when": 1797097906512,
       "tag": "0001_guard_booking_status_and_volunteer_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797104333352,
+      "tag": "0002_practice_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797104555902,
+      "tag": "0003_seed_song_library",
+      "breakpoints": true
     }
   ]
 }
