@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.26.2",
+  "sdk_version": "3.7.1",
   "path": "/functions/v1/mcp",
   "auth": {
     "type": "oauth",
@@ -196,9 +196,10 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         },
         "outputSchema": null
       },
