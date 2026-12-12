@@ -34,10 +34,8 @@ Apple sign-in:
 
 ## Fix-first audit (Dec 12)
 
-Waiting on owner:
-- Delete only the five listed E2E class records after confirmation of the exact deletion review; nothing has been deleted.
-
 Completed:
+- Deleted exactly the five owner-approved E2E records: the test class, its availability slot and cancelled booking, and two sandbox payments; verified all five absent and the other two classes intact.
 - Events: honest upcoming empty state, full dates, 12-hour times, distinct generic titles, no empty event image boxes, no loading/count contradiction.
 - Footer and legal/contact links; real About and Artists pages; aliases for broken account links.
 - Classes: incomplete teacher listings hidden, Sitar category corrected, realistic search copy, teacher details, duration and booking guidance.

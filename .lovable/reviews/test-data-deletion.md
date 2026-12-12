@@ -1,6 +1,6 @@
-# Proposed test-data deletion
+# Completed test-data deletion
 
-Nothing has been deleted. This is the complete deletion set I found.
+The owner approved this exact five-record deletion set. All five records were permanently deleted and verified absent; the other two classes remain intact.
 
 ## Test class
 
