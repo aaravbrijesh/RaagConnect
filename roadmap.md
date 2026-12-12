@@ -1,12 +1,27 @@
-# Roadmap — practice-at-home build
-Done: practice data storage; 24 raags; 60 sample songs + 4 sample bandishes; real tabla sounds; light tanpura; pitch tracking + feedback (tested); Practice home; 4 beginner exercises + pakad drills; Alaap practice + report; Bandish library + bandish practice with tabla.
-Next (not built yet):
-- [ ] Progress page (/progress): streak, raags practised, accuracy trend
-- [ ] Imitate Your Teacher (/practice/imitate) + teacher reference recording
-- [ ] Raag pages (/raags, /raags/:slug) and Song Library search
-- [ ] Find a Raag lookup + song requests/votes/suggestions; replace /raag-detector; Gemini as admin-only "AI GUESS — UNVERIFIED" (lock analyze-raag to admins)
-- [ ] Class hub: invite codes, join, assignments, student progress, recording review with timestamped comments; parent view
-- [ ] Teacher page tabs: Classes / Lessons / Events
-- [ ] Raag Circles + weekly challenge, follows
-- [ ] New homepage copy, events moved lower; pricing placeholder; PWA offline
-- [ ] Realistic tanpura: waiting on recordings for C–F from the user
+# Practice-at-home delivery
+
+Completed:
+- Progress: streak, raags practised, accuracy trend and recent practice.
+- Teacher reference recording and student imitation with tempo-aligned contours.
+- Raag reference pages and searchable Song Library with sample verification labels.
+- Find a Raag replaces student-facing Gemini; requests, voting, suggestions and expert review screens. Legacy AI endpoint removed.
+- Class workspace: private invites, join, homework creation/editing, student progress and timestamped recording feedback.
+- Teacher Classes / Lessons / Events tabs; parent progress-only linking.
+- Raag Circles, optional weekly reflections, private follows and age-13+ participation gate.
+- Practice-first homepage, simplified navigation, preserved host modes and coming-soon plans.
+- Generated offline app shell with preview guards; account-scoped, idempotent attempt outbox.
+- 25 unit tests passed; browser checks passed for homepage, honest lookup, sample song navigation, microphone feedback, mobile navigation, signed-in progress and teacher tabs.
+- Real class/invite/homework/reference/imitation/feedback roundtrip passed, including anonymous private-recording denial; temporary class and recordings cleaned up.
+- Production build generated service worker successfully.
+
+Remaining verification:
+- Live request/vote/unvote and expert approval were prepared but not run; no request test rows were created.
+- Parent linking between separate accounts and community posting/follow mutations were not browser-tested.
+- Full offline reload on the published custom domain still needs publishing and verification; preview deliberately registers no worker.
+- Final audio-loading and community-disable refinements have build coverage, not a repeated browser roundtrip.
+
+Blocked on user media:
+- Realistic recorded tanpura for C, C#, D, D#, E and F; Light tanpura works until recordings are supplied.
+
+Earlier unrelated follow-up:
+- Stripe sandbox end-to-end verification still requires organizer onboarding in the configured sandbox and a signed webhook confirmation test.
