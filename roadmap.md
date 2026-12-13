@@ -62,14 +62,17 @@ Remaining verification:
 
 ## Native app and store preparation (Dec 13)
 
-In progress:
-- Add the Capacitor iPhone/iPad shell, microphone purpose text, safe-area behavior, and repeatable local Xcode instructions.
-- Match Plans and the visitor homepage to free download, 30 days free, then one lifetime purchase; Teacher currently free and Detector monthly coming soon.
-- Use owner-confirmed regional pricing: Practice $29.99 US / ₹999 India once; Detector $4.99 US / ₹99 India monthly, 200 detections fair-use; Teacher currently free, future annual-only $49 US / ₹1,999 India.
-- Add store-coming-soon actions, device certification wording, and the required Teacher, Parent, and Progress explanations without changing sign-in screens.
-- Keep one real short web practice for visitors; native apps and signed-in admins retain the full coach.
+Completed:
+- Added Capacitor iPhone/iPad and Android projects, branded icons and launch screens, microphone permissions, safe-area behavior, and repeatable local Xcode instructions in docs/app-store.md.
+- Matched Plans and the visitor homepage to free download, 30 days free, then one lifetime purchase; Teacher currently free and Detector monthly coming soon.
+- Applied owner-confirmed regional pricing: Practice $29.99 US / ₹999 India once; Detector $4.99 US / ₹99 India monthly, 200 detections fair-use; Teacher currently free, future annual-only $49 US / ₹1,999 India.
+- Added store-coming-soon actions, device certification wording, and the required Teacher, Parent, and Progress explanations without changing sign-in screens.
+- Visitors get one real short Listen & Repeat web practice; native apps and signed-in admins retain the full coach. Owner account remains Organizer and was not changed.
+- All 68 tests pass; guest, temporary-admin, phone and iPad browser checks passed with no page errors or horizontal overflow. Temporary admin role was removed after verification.
 
-Not part of this build:
-- No separate trial counter, paywall, store charge, or teacher charge; stores own trials and purchases.
-- App Store Connect listing, archive upload, and TestFlight require the owner's Apple Developer account and Xcode.
+Remaining before store release:
+- No separate trial counter, paywall, store charge, or teacher charge was added. Apple/Google introductory trials support subscriptions, not a one-time non-consumable purchase, so a store-compatible 30-day trial design remains unresolved.
+- App Store Connect listing, archive upload, and TestFlight require the owner's Apple Developer account and a Mac with Xcode.
+- Production sync uses https://raagconnect.com to preserve existing OAuth; native deep-link OAuth is needed before a self-contained bundled release.
+- Real iPhone/iPad microphone, acoustic metronome bleed, native sign-in return and purchases remain unverified.
 - Store links remain unavailable until the real App Store and Play Store listings exist.
