@@ -98,7 +98,7 @@ export default function Nav() {
   return (
     <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
       <nav className="sticky top-0 z-50 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur" aria-label="Main navigation">
-        <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3">
+        <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
           <div className="flex items-center gap-5">
             <Link to="/" aria-label="Raag Connect home" className="flex items-center gap-2">
               <img src={logo} alt="" className="h-8 w-8" />
@@ -147,7 +147,7 @@ export default function Nav() {
       </nav>
 
       <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Mobile navigation">
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-5 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} className={bottomNavLinkClass}>
               <link.icon className="h-5 w-5" aria-hidden="true" />

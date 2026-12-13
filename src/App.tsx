@@ -56,6 +56,7 @@ import Plans from './pages/learning/Plans';
 import ImitateTeacher from './pages/practice/ImitateTeacher';
 import PracticeSync from './components/learning/PracticeSync';
 import SiteFooter from './components/SiteFooter';
+import FullPracticeAccess from './components/practice/PracticeAccess';
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -99,10 +100,10 @@ const App = () => (
             <Route path="/create-artist-profile" element={<CreateArtistProfile />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="/practice" element={<Practice />} />
-            <Route path="/practice/alaap" element={<AlaapPractice />} />
-            <Route path="/practice/bandish/:id" element={<BandishPractice />} />
-            <Route path="/practice/imitate" element={<ImitateTeacher />} />
-            <Route path="/practice/imitate/:id" element={<ImitateTeacher />} />
+            <Route path="/practice/alaap" element={<FullPracticeAccess><AlaapPractice /></FullPracticeAccess>} />
+            <Route path="/practice/bandish/:id" element={<FullPracticeAccess><BandishPractice /></FullPracticeAccess>} />
+            <Route path="/practice/imitate" element={<FullPracticeAccess><ImitateTeacher /></FullPracticeAccess>} />
+            <Route path="/practice/imitate/:id" element={<FullPracticeAccess><ImitateTeacher /></FullPracticeAccess>} />
             <Route path="/practice/:exercise" element={<PracticeExercise />} />
             <Route path="/progress" element={<Progress />} />
             <Route path="/raags" element={<Raags />} />
@@ -119,7 +120,7 @@ const App = () => (
             <Route path="/parent" element={<Parent />} />
             <Route path="/circles" element={<Circles />} />
             <Route path="/plans" element={<Plans />} />
-            <Route path="/bandishes" element={<Bandishes />} />
+            <Route path="/bandishes" element={<FullPracticeAccess><Bandishes /></FullPracticeAccess>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <SiteFooter />

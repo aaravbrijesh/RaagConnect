@@ -13,6 +13,8 @@ import { useMyAssignments } from '@/hooks/useMyClasses';
 import { getRaag, raagDisplayName } from '@/lib/music/raags';
 import { assignmentPath } from '@/lib/practice/progress';
 import { BarChart3, ChevronRight, Headphones, ClipboardList } from 'lucide-react';
+import useFullPracticeAccess from '@/hooks/useFullPracticeAccess';
+import { FullPracticeGate, PracticeLoading } from '@/components/practice/PracticeAccess';
 
 const LEVELS: { id: Level; label: string }[] = [
   { id: 'beginner', label: 'Beginner' }, { id: 'intermediate', label: 'Intermediate' }, { id: 'advanced', label: 'Advanced' },
@@ -32,6 +34,9 @@ export default function Practice() {
   const { data: assignments } = useMyAssignments(user?.id);
   const list = EXERCISES.filter((e) => e.levels.includes(s.level) && !(s.system === 'carnatic' && e.id === 'bandish'));
   const due = (assignments ?? []).slice(0, 3);
+  const access = useFullPracticeAccess();
+  if (access.loading) return <PracticeLoading />;
+  if (!access.allowed) return <FullPracticeGate />;
   return (
     <div className="min-h-screen bg-background">
       <Seo title="Practice — Raag Connect" description="Learn a raag. Sing it back. Get better every day. Practice sargam, alankars, alaap and bandish at home with tanpura and tabla." path="/practice" />

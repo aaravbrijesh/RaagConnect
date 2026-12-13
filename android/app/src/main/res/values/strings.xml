@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Raag Connect</string>
+    <string name="title_activity_main">Raag Connect</string>
+    <string name="package_name">app.lovable.p34bde0abc9ee4c85b8e399cb52380d6b</string>
+    <string name="custom_url_scheme">app.lovable.p34bde0abc9ee4c85b8e399cb52380d6b</string>
+</resources>

@@ -26,6 +26,9 @@ import PracticeClassPicker from '@/components/practice/PracticeClassPicker';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Mic, Play, Repeat, Square, RotateCcw } from 'lucide-react';
 import NotFound from '../NotFound';
+import useFullPracticeAccess from '@/hooks/useFullPracticeAccess';
+import { FullPracticeGate, PracticeLoading } from '@/components/practice/PracticeAccess';
+import { canUseWebPreview } from '@/lib/distribution';
 
 const VALID: ExerciseId[] = ['listen-repeat', 'sargam', 'alankar', 'phrase', 'pakad-drill'];
 type Phase = 'idle' | 'listening' | 'ready' | 'singing' | 'result';
@@ -58,7 +61,10 @@ export default function PracticeExercise() {
   const timer = useRef<number | null>(null);
 
   useEffect(() => () => { player.current?.stop(); metronome.current?.stop(); void mic.current?.stop(); if (timer.current) clearTimeout(timer.current); }, []);
+  const access = useFullPracticeAccess();
 
+  if (access.loading) return <PracticeLoading />;
+  if (!access.allowed && !canUseWebPreview(exercise, window.location.search)) return <FullPracticeGate />;
   if (!VALID.includes(ex)) return <NotFound />;
   const info = EXERCISES.find((e) => e.id === ex)!;
   const title = s.system === 'carnatic' && info.carnaticTitle ? info.carnaticTitle : info.title;

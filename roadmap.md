@@ -59,3 +59,17 @@ Completed:
 Remaining verification:
 - Real voice and acoustic metronome bleed on phone/iPad microphones need device testing; synthetic pitch tests do not establish musical judgment.
 - New Carnatic scale references and existing phrases still need a teacher’s review.
+
+## Native app and store preparation (Dec 13)
+
+In progress:
+- Add the Capacitor iPhone/iPad shell, microphone purpose text, safe-area behavior, and repeatable local Xcode instructions.
+- Match Plans and the visitor homepage to free download, 30 days free, then one lifetime purchase; Teacher currently free and Detector monthly coming soon.
+- Use owner-confirmed regional pricing: Practice $29.99 US / ₹999 India once; Detector $4.99 US / ₹99 India monthly, 200 detections fair-use; Teacher currently free, future annual-only $49 US / ₹1,999 India.
+- Add store-coming-soon actions, device certification wording, and the required Teacher, Parent, and Progress explanations without changing sign-in screens.
+- Keep one real short web practice for visitors; native apps and signed-in admins retain the full coach.
+
+Not part of this build:
+- No separate trial counter, paywall, store charge, or teacher charge; stores own trials and purchases.
+- App Store Connect listing, archive upload, and TestFlight require the owner's Apple Developer account and Xcode.
+- Store links remain unavailable until the real App Store and Play Store listings exist.

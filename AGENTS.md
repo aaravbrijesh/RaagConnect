@@ -20,3 +20,8 @@
 - Deviation defaults, bounds and metronome beat duration live in lib/practice/settings.ts; scoring and graphs use the chosen tolerance, so feedback matches the visible target band.
 - raagsForSystem provides the full learner catalog sorted by local display name at every level; Carnatic scale references are separate entries rather than relabelled Hindustani pakads, preventing mixed teaching notation.
 - Metronome clicks use lib/audio/metronome.ts; real tabla stays separate and sampled.
+
+# Native app and distribution
+- Capacitor wraps the existing React app; native platforms grant full practice, while public web visitors get one real Listen & Repeat preview and signed-in web admins retain the complete coach.
+- Store trials and purchases stay in Apple/Google; app code must not add a trial counter, purchase entitlement, or teacher charge.
+- capacitor.config.ts uses sandbox hot reload for development; store sync must set CAPACITOR_SERVER_URL=https://raagconnect.com, never retain the sandbox URL or remove server.url before native OAuth deep links exist.
