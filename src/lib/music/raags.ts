@@ -1,4 +1,7 @@
 export interface Raag {
+  system?: 'hindustani' | 'carnatic';
+  shared?: boolean;
+  otherName?: string;
   slug: string;
   name: string;
   devanagari: string;
@@ -80,10 +83,10 @@ export const RAAGS: Raag[] = [
   { slug: 'durga', name: 'Durga', devanagari: 'दुर्गा', carnatic: 'Shuddha Saveri', thaat: 'Bilawal', notes: r('S R m P D'),
     aroh: r('S R m P D S^'), avroh: r('S^ D P m R S'), pakad: r('m P D m R D_ S'), longPhrase: r('S R m P D S^ D P m R S D_ S'),
     vadi: 'm', samvadi: 'S', time: 'Night', mood: 'Joyful, heroic', drone: 'P' },
-  { slug: 'hamsadhwani', name: 'Hamsadhwani', devanagari: 'हंसध्वनि', carnatic: 'Hamsadhwani', thaat: 'Bilawal', notes: r('S R G P N'),
+  { shared: true, slug: 'hamsadhwani', name: 'Hamsadhwani', devanagari: 'हंसध्वनि', carnatic: 'Hamsadhwani', thaat: 'Bilawal', notes: r('S R G P N'),
     aroh: r('S R G P N S^'), avroh: r('S^ N P G R S'), pakad: r('N_ S R G P G R S'), longPhrase: r('S R G P N S^ N P G R S N_ S'),
     vadi: 'G', samvadi: 'N', time: 'Evening', mood: 'Bright, auspicious', drone: 'P' },
-  { slug: 'charukeshi', name: 'Charukeshi', devanagari: 'चारुकेशी', carnatic: 'Charukesi', thaat: '—', notes: r('S R G m P d n'),
+  { shared: true, slug: 'charukeshi', name: 'Charukeshi', devanagari: 'चारुकेशी', carnatic: 'Charukesi', thaat: '—', notes: r('S R G m P d n'),
     aroh: r('S R G m P d n S^'), avroh: r('S^ n d P m G R S'), pakad: r('d P m G R G m'), longPhrase: r('S R G m P d n d P m G R S'),
     vadi: 'P', samvadi: 'S', time: 'Evening', mood: 'Longing, tender', drone: 'P' },
   { slug: 'jaunpuri', name: 'Jaunpuri', devanagari: 'जौनपुरी', carnatic: 'Natabhairavi', thaat: 'Asavari', notes: r('S R g m P d n'),
@@ -167,59 +170,75 @@ export const RAAGS: Raag[] = [
   { slug: 'pilu', name: 'Pilu', devanagari: 'पीलू', carnatic: '—', thaat: 'Kafi', notes: r('S R g G m P d D n N'),
     aroh: r('N_ S g m P N S^'), avroh: r('S^ n D P m g R S N_'), pakad: r('N_ S g N_ S P_ N_ S'), longPhrase: r('N_ S g m P N S^ n D P m g R S'),
     vadi: 'g', samvadi: 'N', time: 'Any time', mood: 'Light, romantic (thumri)', drone: 'P' },
-  { slug: 'kambhoji', name: 'Kambhoji', devanagari: 'काम्भोजी', carnatic: 'Kambhoji', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D N'),
+  { system: 'carnatic', slug: 'kambhoji', name: 'Kambhoji', devanagari: 'काम्भोजी', carnatic: 'Kambhoji', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D N'),
     aroh: r('S R G m P D S^'), avroh: r('S^ N D P m G R S N_ P_ D_ S'), pakad: r('D_ S R G m G R S'), longPhrase: r('S R G m P D S^ N D P m G R S'),
     vadi: 'G', samvadi: 'D', time: 'Evening', mood: 'Majestic, devotional', drone: 'P' },
-  { slug: 'kirwani', name: 'Kirwani', devanagari: 'कीरवाणी', carnatic: 'Keeravani', thaat: 'Melakarta 21', notes: r('S R g m P d N'),
+  { shared: true, slug: 'kirwani', name: 'Kirwani', devanagari: 'कीरवाणी', carnatic: 'Keeravani', thaat: 'Melakarta 21', notes: r('S R g m P d N'),
     aroh: r('S R g m P d N S^'), avroh: r('S^ N d P m g R S'), pakad: r('d N S^ N d P m g R S'), longPhrase: r('S R g m P d N S^ N d P m g R S'),
     vadi: 'P', samvadi: 'S', time: 'Night', mood: 'Pathos, longing', drone: 'P' },
-  { slug: 'simhendramadhyamam', name: 'Simhendramadhyamam', devanagari: 'सिंहेन्द्रमध्यमम्', carnatic: 'Simhendramadhyamam', thaat: 'Melakarta 57', notes: r('S R g M P d N'),
+  { system: 'carnatic', slug: 'simhendramadhyamam', name: 'Simhendramadhyamam', devanagari: 'सिंहेन्द्रमध्यमम्', carnatic: 'Simhendramadhyamam', thaat: 'Melakarta 57', notes: r('S R g M P d N'),
     aroh: r('S R g M P d N S^'), avroh: r('S^ N d P M g R S'), pakad: r('M P d N d P M g R S'), longPhrase: r('S R g M P d N S^ N d P M g R S'),
     vadi: 'P', samvadi: 'S', time: 'Evening', mood: 'Grand, pathos', drone: 'P' },
-  { slug: 'shanmukhapriya', name: 'Shanmukhapriya', devanagari: 'षण्मुखप्रिया', carnatic: 'Shanmukhapriya', thaat: 'Melakarta 56', notes: r('S R g M P d n'),
+  { system: 'carnatic', slug: 'shanmukhapriya', name: 'Shanmukhapriya', devanagari: 'षण्मुखप्रिया', carnatic: 'Shanmukhapriya', thaat: 'Melakarta 56', notes: r('S R g M P d n'),
     aroh: r('S R g M P d n S^'), avroh: r('S^ n d P M g R S'), pakad: r('P M g R g M P d n d P'), longPhrase: r('S R g M P d n S^ n d P M g R S'),
     vadi: 'P', samvadi: 'S', time: 'Any time', mood: 'Bold, devotional', drone: 'P' },
-  { slug: 'arabhi', name: 'Arabhi', devanagari: 'आरभि', carnatic: 'Arabhi', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N'),
+  { system: 'carnatic', slug: 'arabhi', name: 'Arabhi', devanagari: 'आरभि', carnatic: 'Arabhi', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N'),
     aroh: r('S R m P D S^'), avroh: r('S^ N D P m G R S'), pakad: r('S R m P D P m G R S'), longPhrase: r('S R m P D S^ N D P m G R S'),
     vadi: 'P', samvadi: 'S', time: 'Morning', mood: 'Heroic, bright', drone: 'P' },
-  { slug: 'ritigowla', name: 'Ritigowla', devanagari: 'रीतिगौळ', carnatic: 'Reetigowla', thaat: 'Kharaharapriya (22) janya', notes: r('S R g m P D n'),
+  { system: 'carnatic', slug: 'ritigowla', name: 'Ritigowla', devanagari: 'रीतिगौळ', carnatic: 'Reetigowla', thaat: 'Kharaharapriya (22) janya', notes: r('S R g m P D n'),
     aroh: r('S g R g m n D m n n S^'), avroh: r('S^ n D m g m P m g R S'), pakad: r('g R g m n D m g R S'), longPhrase: r('S g R g m n D m n S^ n D m g R S'),
     vadi: 'g', samvadi: 'n', time: 'Evening', mood: 'Tender, pleading', drone: 'P' },
-  { slug: 'sahana', name: 'Sahana', devanagari: 'सहाना', carnatic: 'Sahana', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D n'),
+  { system: 'carnatic', slug: 'sahana', name: 'Sahana', devanagari: 'सहाना', carnatic: 'Sahana', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D n'),
     aroh: r('S R G m P m D n S^'), avroh: r('S^ n D P m G m R G R S'), pakad: r('R G m P m G m R G R S'), longPhrase: r('S R G m P m D n S^ n D P m G m R S'),
     vadi: 'm', samvadi: 'S', time: 'Any time', mood: 'Compassionate, gentle', drone: 'P' },
-  { slug: 'anandabhairavi', name: 'Anandabhairavi', devanagari: 'आनन्दभैरवी', carnatic: 'Anandabhairavi', thaat: 'Natabhairavi (20) janya', notes: r('S R g m P D d n'),
+  { system: 'carnatic', slug: 'anandabhairavi', name: 'Anandabhairavi', devanagari: 'आनन्दभैरवी', carnatic: 'Anandabhairavi', thaat: 'Natabhairavi (20) janya', notes: r('S R g m P D d n'),
     aroh: r('S g R g m P D P S^'), avroh: r('S^ n D P m g R S'), pakad: r('g R g m P m g R S'), longPhrase: r('S g R g m P D P S^ n D P m g R S'),
     vadi: 'g', samvadi: 'n', time: 'Morning', mood: 'Joyful, devotional', drone: 'P' },
-  { slug: 'begada', name: 'Begada', devanagari: 'बेगड', carnatic: 'Begada', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N n'),
+  { system: 'carnatic', slug: 'begada', name: 'Begada', devanagari: 'बेगड', carnatic: 'Begada', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N n'),
     aroh: r('S G R G m P D P S^'), avroh: r('S^ n D P m G R S'), pakad: r('G m P D n D P m G R S'), longPhrase: r('S G R G m P D P S^ n D P m G R S'),
     vadi: 'G', samvadi: 'N', time: 'Evening', mood: 'Majestic, joyful', drone: 'P' },
-  { slug: 'bilahari', name: 'Bilahari', devanagari: 'बिलहरि', carnatic: 'Bilahari', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N n'),
+  { system: 'carnatic', slug: 'bilahari', name: 'Bilahari', devanagari: 'बिलहरि', carnatic: 'Bilahari', thaat: 'Shankarabharanam (29) janya', notes: r('S R G m P D N n'),
     aroh: r('S R G P D S^'), avroh: r('S^ N D P m G R S'), pakad: r('P D S^ N D P m G R S'), longPhrase: r('S R G P D S^ N D P m G P R S'),
     vadi: 'P', samvadi: 'S', time: 'Morning', mood: 'Joyful, bright', drone: 'P' },
-  { slug: 'natakurinji', name: 'Natakurinji', devanagari: 'नाटकुरिंजि', carnatic: 'Natakurinji', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D n'),
+  { system: 'carnatic', slug: 'natakurinji', name: 'Natakurinji', devanagari: 'नाटकुरिंजि', carnatic: 'Natakurinji', thaat: 'Harikambhoji (28) janya', notes: r('S R G m P D n'),
     aroh: r('S R G m n D n P D n S^'), avroh: r('S^ n D m G m P G R S'), pakad: r('m G m n D m G R S'), longPhrase: r('S R G m n D n S^ n D m G m R S'),
     vadi: 'm', samvadi: 'S', time: 'Evening', mood: 'Devotional, gentle', drone: 'P' },
-  { slug: 'abhogi', name: 'Abhogi', devanagari: 'आभोगी', carnatic: 'Abhogi', thaat: 'Kharaharapriya (22) janya', notes: r('S R g m D'),
+  { shared: true, slug: 'abhogi', name: 'Abhogi', devanagari: 'आभोगी', carnatic: 'Abhogi', thaat: 'Kharaharapriya (22) janya', notes: r('S R g m D'),
     aroh: r('S R g m D S^'), avroh: r('S^ D m g R S'), pakad: r('D_ S R g m g R S'), longPhrase: r('S R g m D S^ D m g R S D_ S'),
     vadi: 'm', samvadi: 'S', time: 'Night', mood: 'Romantic, devotional', drone: 'm' },
-  { slug: 'sindhu-bhairavi', name: 'Sindhu Bhairavi', devanagari: 'सिंधु भैरवी', carnatic: 'Sindhu Bhairavi', thaat: 'Natabhairavi (20) janya', notes: r('S r R g G m P d D n N'),
+  { shared: true, slug: 'sindhu-bhairavi', name: 'Sindhu Bhairavi', devanagari: 'सिंधु भैरवी', carnatic: 'Sindhu Bhairavi', thaat: 'Natabhairavi (20) janya', notes: r('S r R g G m P d D n N'),
     aroh: r('S R g m P d n S^'), avroh: r('S^ n d P m g r S'), pakad: r('n_ S r g m g r S'), longPhrase: r('S R g m P d n S^ n d P m g r S'),
     vadi: 'm', samvadi: 'S', time: 'Any time (concert close)', mood: 'Compassionate, longing', drone: 'P' },
-  { slug: 'saveri', name: 'Saveri', devanagari: 'सावेरि', carnatic: 'Saveri', thaat: 'Mayamalavagowla (15) janya', notes: r('S r G m P d N'),
+  { system: 'carnatic', slug: 'saveri', name: 'Saveri', devanagari: 'सावेरि', carnatic: 'Saveri', thaat: 'Mayamalavagowla (15) janya', notes: r('S r G m P d N'),
     aroh: r('S r m P d S^'), avroh: r('S^ N d P m G r S'), pakad: r('r m P d P m G r S'), longPhrase: r('S r m P d S^ N d P m G r S'),
     vadi: 'd', samvadi: 'r', time: 'Morning', mood: 'Devotional, pathos', drone: 'P' },
-  { slug: 'malayamarutham', name: 'Malayamarutham', devanagari: 'मलयमारुतम्', carnatic: 'Malayamarutham', thaat: 'Chakravakam (16) janya', notes: r('S r G P D n'),
+  { system: 'carnatic', slug: 'malayamarutham', name: 'Malayamarutham', devanagari: 'मलयमारुतम्', carnatic: 'Malayamarutham', thaat: 'Chakravakam (16) janya', notes: r('S r G P D n'),
     aroh: r('S r G P D n S^'), avroh: r('S^ n D P G r S'), pakad: r('P D n D P G r S'), longPhrase: r('S r G P D n S^ n D P G r S'),
     vadi: 'G', samvadi: 'D', time: 'Dawn', mood: 'Fresh, serene', drone: 'P' },
+  { system: 'carnatic', slug: 'kalyani', name: 'Kalyani', devanagari: '', carnatic: 'Kalyani', otherName: 'Yaman', thaat: 'Melakarta 65', notes: r('S R G M P D N'), aroh: r('S R G M P D N S^'), avroh: r('S^ N D P M G R S'), pakad: r('S R G M P D N'), longPhrase: r('S R G M P D N S^ S^ N D P M G R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: true },
+  { system: 'carnatic', slug: 'shankarabharanam', name: 'Shankarabharanam', devanagari: '', carnatic: 'Shankarabharanam', otherName: 'Bilawal', thaat: 'Melakarta 29', notes: r('S R G m P D N'), aroh: r('S R G m P D N S^'), avroh: r('S^ N D P m G R S'), pakad: r('S R G m P D N'), longPhrase: r('S R G m P D N S^ S^ N D P m G R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: true },
+  { system: 'carnatic', slug: 'kharaharapriya', name: 'Kharaharapriya', devanagari: '', carnatic: 'Kharaharapriya', otherName: 'Kafi', thaat: 'Melakarta 22', notes: r('S R g m P D n'), aroh: r('S R g m P D n S^'), avroh: r('S^ n D P m g R S'), pakad: r('S R g m P D n'), longPhrase: r('S R g m P D n S^ S^ n D P m g R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'mayamalavagowla', name: 'Mayamalavagowla', devanagari: '', carnatic: 'Mayamalavagowla', otherName: 'Bhairav', thaat: 'Melakarta 15', notes: r('S r G m P d N'), aroh: r('S r G m P d N S^'), avroh: r('S^ N d P m G r S'), pakad: r('S r G m P d N'), longPhrase: r('S r G m P d N S^ S^ N d P m G r S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: true },
+  { system: 'carnatic', slug: 'harikambhoji', name: 'Harikambhoji', devanagari: '', carnatic: 'Harikambhoji', otherName: 'Khamaj (related scale)', thaat: 'Melakarta 28', notes: r('S R G m P D n'), aroh: r('S R G m P D n S^'), avroh: r('S^ n D P m G R S'), pakad: r('S R G m P D n'), longPhrase: r('S R G m P D n S^ S^ n D P m G R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'hanumatodi', name: 'Hanumatodi', devanagari: '', carnatic: 'Hanumatodi', otherName: 'Bhairavi (same notes; different treatment)', thaat: 'Melakarta 8', notes: r('S r g m P d n'), aroh: r('S r g m P d n S^'), avroh: r('S^ n d P m g r S'), pakad: r('S r g m P d n'), longPhrase: r('S r g m P d n S^ S^ n d P m g r S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'natabhairavi', name: 'Natabhairavi', devanagari: '', carnatic: 'Natabhairavi', otherName: 'Asavari (related scale)', thaat: 'Melakarta 20', notes: r('S R g m P d n'), aroh: r('S R g m P d n S^'), avroh: r('S^ n d P m g R S'), pakad: r('S R g m P d n'), longPhrase: r('S R g m P d n S^ S^ n d P m g R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'hindolam', name: 'Hindolam', devanagari: '', carnatic: 'Hindolam', otherName: 'Malkauns', thaat: 'Natabhairavi (20) janya', notes: r('S g m d n'), aroh: r('S g m d n S^'), avroh: r('S^ n d m g S'), pakad: r('S g m d n'), longPhrase: r('S g m d n S^ S^ n d m g S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'm', core: true },
+  { system: 'carnatic', slug: 'mohanam', name: 'Mohanam', devanagari: '', carnatic: 'Mohanam', otherName: 'Bhupali', thaat: 'Harikambhoji (28) janya', notes: r('S R G P D'), aroh: r('S R G P D S^'), avroh: r('S^ D P G R S'), pakad: r('S R G P D'), longPhrase: r('S R G P D S^ S^ D P G R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: true },
+  { system: 'carnatic', slug: 'shuddha-saveri', name: 'Shuddha Saveri', devanagari: '', carnatic: 'Shuddha Saveri', otherName: 'Durga', thaat: 'Shankarabharanam (29) janya', notes: r('S R m P D'), aroh: r('S R m P D S^'), avroh: r('S^ D P m R S'), pakad: r('S R m P D'), longPhrase: r('S R m P D S^ S^ D P m R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'revati', name: 'Revati', devanagari: '', carnatic: 'Revati', otherName: 'Bairagi', thaat: 'Ratnangi (2) janya', notes: r('S r m P n'), aroh: r('S r m P n S^'), avroh: r('S^ n P m r S'), pakad: r('S r m P n'), longPhrase: r('S r m P n S^ S^ n P m r S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
+  { system: 'carnatic', slug: 'madhyamavati', name: 'Madhyamavati', devanagari: '', carnatic: 'Madhyamavati', otherName: 'Brindavani Sarang (related; not identical)', thaat: 'Kharaharapriya (22) janya', notes: r('S R m P n'), aroh: r('S R m P n S^'), avroh: r('S^ n P m R S'), pakad: r('S R m P n'), longPhrase: r('S R m P n S^ S^ n P m R S'), vadi: 'S', samvadi: 'P', time: 'Learn with your teacher', mood: 'Scale reference — teacher guides gamakas and phrases', drone: 'P', core: false },
 ];
+
+export function raagsForSystem(system: 'hindustani' | 'carnatic') {
+  return RAAGS.filter(r => r.shared || (r.system ?? 'hindustani') === system);
+}
 
 export const CORE_RAAGS = RAAGS.filter((r) => r.core);
 
 export function getRaag(slug: string | undefined | null): Raag | undefined {
   if (!slug) return undefined;
   const s = slug.toLowerCase();
-  return RAAGS.find((r) => r.slug === s || r.name.toLowerCase() === s || r.carnatic.toLowerCase().startsWith(s));
+  return RAAGS.find(r => r.slug === s || r.name.toLowerCase() === s) ?? RAAGS.find(r => r.carnatic.toLowerCase().startsWith(s));
 }
 
 export function raagDisplayName(raag: Raag, system: 'hindustani' | 'carnatic') {

@@ -13,7 +13,7 @@ export const EXERCISES: ExerciseInfo[] = [
   { id: 'phrase', title: 'Sing a Phrase', blurb: 'Hear the pakad. Sing it back.', levels: ['beginner', 'intermediate'] },
   { id: 'alaap', title: 'Alaap Practice', carnaticTitle: 'Alapana Practice', blurb: 'Sing freely for 1–5 minutes with tanpura. See your whole pitch line.', levels: ['intermediate', 'advanced'] },
   { id: 'bandish', title: 'Bandish Practice', carnaticTitle: 'Kriti Practice', blurb: 'Chota and bada khayal with real tabla. Check your sam.', levels: ['intermediate', 'advanced'] },
-  { id: 'pakad-drill', title: 'Pakad Drills', blurb: 'Longer 8–12 note phrases. See how close your line is.', levels: ['intermediate', 'advanced'] },
+  { id: 'pakad-drill', title: 'Pakad Drills', carnaticTitle: 'Phrase Drills', blurb: 'Longer 8–12 note phrases. See how close your line is.', levels: ['intermediate', 'advanced'] },
   { id: 'imitate', title: 'Imitate Your Teacher', blurb: 'Sing your teacher\'s phrase. See both lines side by side.', levels: ['intermediate', 'advanced'] },
 ];
 

@@ -1,8 +1,9 @@
+import { scheduleClick } from './metronome';
 import { getAudioContext } from './context';
 import { swaraFrequency, type SaName } from '@/lib/music/swaras';
 
 /** Plays a phrase with a soft harmonium-like voice. Resolves when done. */
-export function playPhrase(tokens: string[], sa: SaName, beatSec: number, onNote?: (i: number) => void): { done: Promise<void>; stop: () => void } {
+export function playPhrase(tokens: string[], sa: SaName, beatSec: number, onNote?: (i: number) => void, metronome = false): { done: Promise<void>; stop: () => void } {
   const ctx = getAudioContext();
   const out = ctx.createGain();
   out.gain.value = 0.25;
@@ -13,6 +14,7 @@ export function playPhrase(tokens: string[], sa: SaName, beatSec: number, onNote
   const timers: number[] = [];
   tokens.forEach((tok, i) => {
     const t = start + i * beatSec;
+    if (metronome) scheduleClick(t);
     const f = swaraFrequency(tok, sa) * 2; // an octave up sounds clearer on phone speakers
     [1, 2, 3].forEach((h, hi) => {
       const o = ctx.createOscillator();

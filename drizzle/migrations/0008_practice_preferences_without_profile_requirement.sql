@@ -1,0 +1,2 @@
+ALTER TABLE public.practice_preferences DROP CONSTRAINT practice_preferences_user_id_fkey;
+COMMENT ON COLUMN public.practice_preferences.user_id IS 'Authenticated account ID. Preferences do not require a completed public profile; row-level security restricts access to the account owner.';

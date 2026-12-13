@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import DeviationControl from '@/components/practice/DeviationControl';
 import PitchGraph from '@/components/practice/PitchGraph';
 import AlaapReportView, { fmt } from '@/components/practice/AlaapReportView';
 import { supabase } from '@/integrations/supabase/client';
@@ -93,7 +94,7 @@ export default function BandishPractice() {
     const fs = session.frames; setFrames(fs);
     if (blob) setBlobUrl(URL.createObjectURL(blob));
     const tr = analyseTaal(fs, firstBeat, beatSec, taal.beats, b?.mukhda_beat ?? 1, antaraAt.current);
-    const rr = analyseAlaap(fs, raag, s.system);
+    const rr = analyseAlaap(fs, raag, s.system, s.deviation);
     setTaalReport(tr); setRaagReport(rr);
     if (!user) return;
     void saveAttempt(user.id, { raag: raag.slug, system: s.system, exercise: 'bandish', level: s.level, sa: s.sa, score: null, details: { bandish_id: id, samHitPct: tr.samHitPct, inRaagPct: rr.inRaagPct } as never, assignment_id: params.get('assignment') });
@@ -148,7 +149,8 @@ export default function BandishPractice() {
               </div>
             ))}
           </div>
-          <div className="space-y-2"><Label>Tabla tempo: {bpm} bpm</Label><Slider value={[bpm]} min={20} max={400} step={2} onValueChange={([v]) => setBpm(v)} /></div>
+          <div className="space-y-2"><Label>Tabla tempo: {bpm} bpm</Label><Slider aria-label="Tabla tempo" disabled={recording} value={[bpm]} min={20} max={400} step={2} onValueChange={([v]) => setBpm(v)} /></div>
+          <DeviationControl s={s} update={update} disabled={recording} />
           <div className="flex flex-wrap items-center gap-3">
             {tablaOn && !recording ? <Button variant="outline" onClick={stopTabla} className="gap-2"><Square className="h-4 w-4" /> Stop tabla</Button> : !recording && <Button variant="outline" onClick={startTabla} className="gap-2"><Play className="h-4 w-4" /> Play tabla</Button>}
             <Button variant={tanpura.playing ? 'default' : 'outline'} onClick={tanpura.toggle}>Tanpura {tanpura.playing ? 'on' : 'off'}</Button>
@@ -169,7 +171,7 @@ export default function BandishPractice() {
         {inClass && <PracticeClassPicker classes={classes} classId={classId} setClassId={setClassId} disabled={recording || locked} />}
         {error && <p role="status">{error}</p>}
 
-        <PitchGraph frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 10 : undefined}
+        <PitchGraph deviation={s.deviation} frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 10 : undefined}
           marks={taalReport?.cycles.map((c) => ({ at: c.at, label: c.samHit ? '✕' : '✕?' }))} onSeek={blobUrl ? seek : undefined} />
         {blobUrl && <audio ref={audio} src={blobUrl} controls className="w-full" />}
 
@@ -183,7 +185,7 @@ export default function BandishPractice() {
             {taalReport.cycles.filter((c) => !c.samHit && c.samOffsetBeats !== null).slice(0, 5).map((c) => <p key={c.cycle}><button className="underline font-mono" onClick={() => seek(c.at)}>{fmt(c.at)}</button> — Cycle {c.cycle}: you were {Math.abs(c.samOffsetBeats!)} beat {c.samOffsetBeats! < 0 ? 'early' : 'late'} for sam.</p>)}
           </section>
         )}
-        {raagReport && <AlaapReportView r={raagReport} raag={raag} system={s.system} onSeek={blobUrl ? seek : undefined} />}
+        {raagReport && <AlaapReportView deviation={s.deviation} r={raagReport} raag={raag} system={s.system} onSeek={blobUrl ? seek : undefined} />}
       </main>
     </div>
   );

@@ -15,3 +15,8 @@
 
 - Circle reads require explicit community opt-in, except authors retain their own reflections; scope cached circle queries to account and consent so turning participation off cannot retain other learners’ posts.
 - AppleSignInOption is shared by login and registration and uses the owner's Apple Developer credentials through Supabase OAuth; do not switch to managed Apple or modify existing Google authentication.
+
+- Practice preferences are account-scoped in practice_preferences; guest choices stay in memory, avoiding cross-account leakage and retaining signed-in settings across devices.
+- Deviation defaults, bounds and metronome beat duration live in lib/practice/settings.ts; scoring and graphs use the chosen tolerance, so feedback matches the visible target band.
+- raagsForSystem is the shared learner catalog filter; Carnatic scale references are separate entries rather than relabelled Hindustani pakads, preventing mixed teaching notation.
+- Metronome clicks use lib/audio/metronome.ts; real tabla stays separate and sampled.

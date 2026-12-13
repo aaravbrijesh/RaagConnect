@@ -6,12 +6,16 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import PitchGraph from '@/components/practice/PitchGraph';
 import PracticeControls from '@/components/practice/PracticeControls';
+import TempoControl from '@/components/practice/TempoControl';
+import DeviationControl from '@/components/practice/DeviationControl';
+import { secondsPerBeat, systemForRaag } from '@/lib/practice/settings';
 import Stars from '@/components/practice/Stars';
 import { usePracticeSettings } from '@/hooks/usePracticeSettings';
 import { useTanpura } from '@/hooks/useTanpura';
 import { buildSequence, EXERCISES, type ExerciseId } from '@/lib/music/exercises';
 import { getRaag, raagDisplayName, raagPitchClasses } from '@/lib/music/raags';
 import { parseSwara, swaraLabel } from '@/lib/music/swaras';
+import { startMetronome } from '@/lib/audio/metronome';
 import { playPhrase } from '@/lib/audio/notePlayer';
 import { MicSession, type PitchFrame } from '@/lib/audio/mic';
 import { scoreAttempt, compareContours, packContour, type AttemptResult } from '@/lib/practice/analysis';
@@ -33,11 +37,11 @@ export default function PracticeExercise() {
   const tanpura = useTanpura(s);
   const { user } = useAuth();
   const { classes, classId, setClassId, locked } = usePracticeClass(user?.id, params.get('assignment'));
-  useEffect(() => { const r = params.get('raag'); if (r && getRaag(r) && r !== s.raag) update({ raag: r }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const r = params.get('raag'); if (r && getRaag(r) && r !== s.raag) update({ raag: r, system: systemForRaag(r, s.system) }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const raag = getRaag(s.raag) ?? getRaag('yaman')!;
   const ex = exercise as ExerciseId;
   const seq = useMemo(() => (VALID.includes(ex) ? buildSequence(raag, ex, s.system) : []), [raag, ex, s.system]);
-  const beatSec = (ex === 'pakad-drill' ? 0.55 : 0.7) / s.speed;
+  const beatSec = secondsPerBeat(s.bpm);
   const [phase, setPhase] = useState<Phase>('idle');
   const [active, setActive] = useState(-1);
   const [frames, setFrames] = useState<PitchFrame[]>([]);
@@ -48,11 +52,12 @@ export default function PracticeExercise() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const mic = useRef<MicSession | null>(null);
+  const metronome = useRef<{ stop: () => void } | null>(null);
   const player = useRef<{ stop: () => void } | null>(null);
   const loopRef = useRef(false);
   const timer = useRef<number | null>(null);
 
-  useEffect(() => () => { player.current?.stop(); void mic.current?.stop(); if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => { player.current?.stop(); metronome.current?.stop(); void mic.current?.stop(); if (timer.current) clearTimeout(timer.current); }, []);
 
   if (!VALID.includes(ex)) return <NotFound />;
   const info = EXERCISES.find((e) => e.id === ex)!;
@@ -65,7 +70,7 @@ export default function PracticeExercise() {
     if (s.tanpuraOn && !tanpura.playing) await tanpura.start();
     loopRef.current = loop;
     do {
-      const p = playPhrase(seq, s.sa, beatSec, setActive);
+      const p = playPhrase(seq, s.sa, beatSec, setActive, true);
       player.current = p;
       await p.done;
     } while (loopRef.current);
@@ -78,7 +83,7 @@ export default function PracticeExercise() {
     const live: PitchFrame[] = [];
     const session = new MicSession(s.sa, (f) => { live.push(f); if (live.length % 2 === 0) setFrames([...live]); });
     try { await session.start({ record: shareAudio }); } catch { setError('Please allow the microphone so we can hear you sing.'); return; }
-    mic.current = session; setPhase('singing');
+    mic.current = session; metronome.current = startMetronome(beatSec); setPhase('singing');
     // stop automatically: phrase length + 2.5s of grace from the first sung note
     const total = seq.length * beatSec + 3;
     timer.current = window.setTimeout(finish, total * 1000 + 1500);
@@ -88,6 +93,7 @@ export default function PracticeExercise() {
     if (timer.current) clearTimeout(timer.current);
     const session = mic.current; if (!session) return;
     mic.current = null;
+    metronome.current?.stop();
     const blob = await session.stop();
     tanpura.stop();
     const fs = session.frames;
@@ -95,16 +101,16 @@ export default function PracticeExercise() {
     const first = fs.find((f) => f.c !== null)?.t ?? 0;
     const aligned = fs.filter((f) => f.t >= first - 0.1).map((f) => ({ t: Math.round((f.t - first) * 100) / 100, c: f.c }));
     setFrames(aligned);
-    const r = scoreAttempt(seq, aligned, beatSec, s.system);
+    const r = scoreAttempt(seq, aligned, beatSec, s.system, s.deviation);
     setResult(r);
-    const match = ex === 'pakad-drill' ? compareContours(targetFrames, aligned).matchPct : null;
+    const match = ex === 'pakad-drill' ? compareContours(targetFrames, aligned, s.deviation).matchPct : null;
     setContourMatch(match);
     setPhase('result');
     if (user) {
       const ok = await saveAttempt(user.id, {
         raag: raag.slug, system: s.system, exercise: ex, level: s.level, sa: s.sa, score: r.score, stars: r.stars,
         pitch_accuracy: r.pitchAccuracy, notes_correct: r.notesCorrect, notes_total: r.notesTotal, tip: r.tip,
-        details: { notes: r.notes, contourMatch: match } as never, assignment_id: params.get('assignment'),
+        details: { notes: r.notes, contourMatch: match, deviation: s.deviation, bpm: s.bpm } as never, assignment_id: params.get('assignment'),
       });
       setSaved(ok);
       if (shareAudio && blob && classes?.[0]) {
@@ -141,11 +147,9 @@ export default function PracticeExercise() {
 
         {noteButtons}
 
-        <div className="flex justify-center gap-2" role="radiogroup" aria-label="Speed">
-          {([0.5, 0.75, 1] as const).map((sp) => (
-            <button key={sp} type="button" role="radio" aria-checked={s.speed === sp} onClick={() => update({ speed: sp })}
-              className={`h-11 px-5 rounded-full border font-medium ${s.speed === sp ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>{sp}x</button>
-          ))}
+        <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2">
+          <TempoControl s={s} update={update} disabled={phase === 'singing' || phase === 'listening'} />
+          <DeviationControl s={s} update={update} disabled={phase === 'singing' || phase === 'listening'} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -166,7 +170,7 @@ export default function PracticeExercise() {
         {error && <p className="text-destructive">{error}</p>}
         {phase === 'singing' && <p className="text-center text-xl font-semibold text-primary animate-pulse">Sing now…</p>}
 
-        <PitchGraph frames={frames} targets={targets} allowed={raagPitchClasses(raag)} system={s.system} follow={phase === 'singing'} windowSec={phase === 'singing' ? Math.max(6, seq.length * beatSec + 1) : undefined} />
+        <PitchGraph deviation={s.deviation} frames={frames} targets={targets} allowed={raagPitchClasses(raag)} system={s.system} follow={phase === 'singing'} windowSec={phase === 'singing' ? Math.max(6, seq.length * beatSec + 1) : undefined} />
 
         {phase === 'result' && result && (
           <section className="rounded-2xl border bg-card p-6 text-center space-y-4" aria-live="polite">
@@ -181,7 +185,7 @@ export default function PracticeExercise() {
 
         <details className="rounded-xl border bg-card p-4">
           <summary className="cursor-pointer font-medium">Raag, Sa and tanpura</summary>
-          <div className="pt-4"><PracticeControls s={s} update={update} tanpura={tanpura} compact allRaags /></div>
+          <div className="pt-4"><PracticeControls s={s} update={update} tanpura={tanpura} compact allRaags disabled={phase === 'singing' || phase === 'listening'} /></div>
         </details>
         {user && classes && classes.length > 0 && (
           <div className="flex items-center gap-2"><Switch id="share" checked={shareAudio} onCheckedChange={setShareAudio} /><Label htmlFor="share">Save my recording so my teacher can hear it</Label></div>

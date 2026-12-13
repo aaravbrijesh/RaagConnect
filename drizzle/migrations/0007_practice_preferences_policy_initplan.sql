@@ -1,0 +1,1 @@
+ALTER POLICY "Learners manage own practice preferences" ON public.practice_preferences USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id);

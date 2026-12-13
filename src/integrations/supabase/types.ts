@@ -1379,6 +1379,22 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_preferences: {
+        Row: {
+          settings: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          settings?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          settings?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
       practice_recordings: {
         Row: {
           assignment_id: string | null

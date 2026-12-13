@@ -9,6 +9,7 @@ import PracticeControls from '@/components/practice/PracticeControls';
 import AlaapReportView, { fmt } from '@/components/practice/AlaapReportView';
 import { usePracticeSettings } from '@/hooks/usePracticeSettings';
 import { useTanpura } from '@/hooks/useTanpura';
+import { systemForRaag } from '@/lib/practice/settings';
 import { getRaag, raagDisplayName, raagPitchClasses } from '@/lib/music/raags';
 import { MicSession, type PitchFrame } from '@/lib/audio/mic';
 import { analyseAlaap, packContour, type AlaapReport } from '@/lib/practice/analysis';
@@ -28,7 +29,7 @@ export default function AlaapPractice() {
   const tanpura = useTanpura(s);
   const { user } = useAuth();
   const { classes, classId, setClassId, locked } = usePracticeClass(user?.id, params.get('assignment'));
-  useEffect(() => { const r = params.get('raag'); if (r && getRaag(r)) update({ raag: r }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const r = params.get('raag'); if (r && getRaag(r)) update({ raag: r, system: systemForRaag(r, s.system) }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const raag = getRaag(s.raag) ?? getRaag('yaman')!;
   const inClass = (classes?.length ?? 0) > 0;
   const [share, setShare] = useState(false);
@@ -69,7 +70,7 @@ export default function AlaapPractice() {
     setFrames(fs); setBlob(b);
     // analyse in the next tick so the screen updates first
     await new Promise((r) => setTimeout(r, 30));
-    const r = analyseAlaap(fs, raag, s.system);
+    const r = analyseAlaap(fs, raag, s.system, s.deviation);
     setReport(r);
     if (!user) return;
     void saveAttempt(user.id, { raag: raag.slug, system: s.system, exercise: 'alaap', level: s.level, sa: s.sa, details: { inRaagPct: r.inRaagPct, outOfRaag: r.outOfRaag.length, duration: r.durationSec } as never, assignment_id: params.get('assignment') });
@@ -104,7 +105,7 @@ export default function AlaapPractice() {
           <h1 className="text-3xl font-bold">{s.system === 'carnatic' ? 'Alapana' : 'Alaap'} Practice</h1>
           <p className="text-muted-foreground">{raagDisplayName(raag, s.system)} · Sa = {s.sa} · tanpura only, no beat. Sing freely for 1–5 minutes.</p>
         </header>
-        {!recording && !report && <PracticeControls s={s} update={update} tanpura={tanpura} allRaags />}
+        {!recording && !report && <PracticeControls s={s} update={update} tanpura={tanpura} allRaags freeSinging />}
 
         <div className="flex flex-wrap items-center gap-3">
           {recording ? (
@@ -117,11 +118,11 @@ export default function AlaapPractice() {
         {inClass && <PracticeClassPicker classes={classes} classId={classId} setClassId={setClassId} disabled={recording || locked || sent} />}
         {error && <p className="text-destructive">{error}</p>}
 
-        <PitchGraph frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 12 : undefined} marks={outMarks} onSeek={blobUrl ? seek : undefined} height={260} />
+        <PitchGraph deviation={s.deviation} frames={frames} allowed={raagPitchClasses(raag)} system={s.system} follow={recording} windowSec={recording ? 12 : undefined} marks={outMarks} onSeek={blobUrl ? seek : undefined} height={260} />
         {blobUrl && <audio ref={audio} src={blobUrl} controls className="w-full" />}
         {report && blobUrl && <p className="text-xs text-muted-foreground">Tap anywhere on the graph to hear that moment.</p>}
 
-        {report && <AlaapReportView r={report} raag={raag} system={s.system} onSeek={blobUrl ? seek : undefined} />}
+        {report && <AlaapReportView deviation={s.deviation} r={report} raag={raag} system={s.system} onSeek={blobUrl ? seek : undefined} />}
 
         {report && user && inClass && !sent && <Button size="lg" className="gap-2" onClick={sendToTeacher} disabled={!recId}><Send className="h-5 w-5" /> Send to my teacher</Button>}
         {report && sent && <p className="text-success font-medium">Sent to your teacher. Their notes will show in <Link className="underline" to="/class-hub">My class</Link>.</p>}

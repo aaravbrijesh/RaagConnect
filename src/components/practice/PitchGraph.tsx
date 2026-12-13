@@ -4,6 +4,7 @@ import { swaraLabel, tokenForPitchClass, type System } from '@/lib/music/swaras'
 
 interface Props {
   frames: PitchFrame[];
+  deviation?: number;
   /** Target notes as [startSec, endSec, cents] */
   targets?: [number, number, number][];
   /** A second line to compare against (teacher) */
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** Simple pitch graph: target notes in green, your voice in orange, teacher in blue-grey. */
-export default function PitchGraph({ frames, targets = [], reference, allowed, marks = [], highlights = [], windowSec, follow, height = 220, system = 'hindustani', onSeek }: Props) {
+export default function PitchGraph({ frames, deviation = 45, targets = [], reference, allowed, marks = [], highlights = [], windowSec, follow, height = 220, system = 'hindustani', onSeek }: Props) {
   const [zoom, setZoom] = useState(1);
   const ref = useRef<SVGSVGElement>(null);
   const end = Math.max(frames[frames.length - 1]?.t ?? 0, reference?.[reference.length - 1]?.t ?? 0, targets[targets.length - 1]?.[1] ?? 0, 1);
@@ -75,13 +76,13 @@ export default function PitchGraph({ frames, targets = [], reference, allowed, m
           </g>;
         })}
         {highlights.map((h, i) => <rect key={i} x={x(h.start)} width={Math.max(2, x(h.end) - x(h.start))} y={0} height={H} fill="hsl(var(--destructive) / 0.12)" />)}
-        {targets.map(([a, b, c], i) => <rect key={i} x={x(a)} width={Math.max(2, x(b) - x(a) - 4)} y={y(c) - 6} height={12} rx={6} fill="hsl(var(--success) / 0.55)" />)}
+        {targets.map(([a, b, c], i) => <rect key={i} x={x(a)} width={Math.max(2, x(b) - x(a) - 4)} y={y(c + deviation)} height={y(c - deviation) - y(c + deviation)} rx={6} fill="hsl(var(--success) / 0.55)" />)}
         {refPath && <path d={refPath} fill="none" stroke="hsl(var(--foreground) / 0.45)" strokeWidth={3} strokeLinejoin="round" />}
         <path d={voice} fill="none" stroke="hsl(var(--primary))" strokeWidth={3} strokeLinejoin="round" />
         {marks.map((m, i) => <g key={i}><line x1={x(m.at)} x2={x(m.at)} y1={0} y2={H} stroke="hsl(var(--destructive))" strokeWidth={1.5} /><text x={x(m.at) + 3} y={14} fontSize={12} fill="hsl(var(--destructive))">{m.label}</text></g>)}
       </svg>
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        {targets.length > 0 && <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 rounded bg-success/60" /> Target</span>}
+        {targets.length > 0 && <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 rounded bg-success/60" /> Within ±{deviation} cents</span>}
         <span className="flex items-center gap-1"><span className="inline-block h-1 w-4 rounded bg-primary" /> You</span>
         {reference && <span className="flex items-center gap-1"><span className="inline-block h-1 w-4 rounded bg-foreground/50" /> Teacher</span>}
         {canZoom && (

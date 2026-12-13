@@ -19,8 +19,8 @@ describe("beginner feedback", () => {
     expect(r.notesCorrect).toBe(4);
     expect(r.stars).toBe(3);
   });
-  it("a flat Ga gives the 'a little flat' tip", () => {
-    const r = scoreAttempt(target, line([[0, 0.9], [200, 0.9], [355, 0.9], [600, 0.9]]), 0.9);
+  it("a flat Ga outside a stricter teacher tolerance gives the 'a little flat' tip", () => {
+    const r = scoreAttempt(target, line([[0, 0.9], [200, 0.9], [355, 0.9], [600, 0.9]]), 0.9, "hindustani", 20);
     expect(r.tip).toContain("Ga was a little flat");
   });
   it("a wrong swara is named in the tip", () => {
@@ -77,5 +77,45 @@ describe("pitch detection", () => {
     const sr = 44100; const buf = new Float32Array(2048);
     for (let i = 0; i < buf.length; i++) buf[i] = Math.sin((2 * Math.PI * 220 * i) / sr);
     expect(detectPitch(buf, sr)!).toBeCloseTo(220, 0);
+  });
+});
+
+
+describe("human pitch tolerance", () => {
+  it("accepts 45 cents at the beginner boundary with full pitch credit", () => {
+    const r = scoreAttempt(["G"], line([[445, 1]]), 1, "hindustani", 45);
+    expect(r.notesCorrect).toBe(1); expect(r.pitchAccuracy).toBe(100); expect(r.stars).toBe(3);
+    expect(r.tip).not.toMatch(/sharp|flat/);
+  });
+  it("flags 46 cents outside a 45-cent setting", () => {
+    const r = scoreAttempt(["G"], line([[446, 1]]), 1, "hindustani", 45);
+    expect(r.notesCorrect).toBe(0); expect(r.tip).toContain("sharp");
+  });
+  it("lets a teacher allow 60 cents or tighten to 20", () => {
+    const fs = line([[460, 1]]);
+    expect(scoreAttempt(["G"], fs, 1, "hindustani", 60).notesCorrect).toBe(1);
+    expect(scoreAttempt(["G"], fs, 1, "hindustani", 20).notesCorrect).toBe(0);
+  });
+  it("does not excuse a different swara at maximum tolerance", () => {
+    expect(scoreAttempt(["G"], line([[500, 1]]), 1, "hindustani", 75).notesCorrect).toBe(0);
+  });
+  it("ignores the first 120 ms when measuring a held note", () => {
+    const frames = Array.from({length: 100}, (_,i) => ({t: i/100, c: i < 12 ? 425 : 400}));
+    const r = scoreAttempt(["G"], frames, 1, "hindustani", 20);
+    expect(r.notes[0].steadiness).toBe(0); expect(r.pitchAccuracy).toBe(100);
+  });
+  it("does not punish natural 20-cent vocal wavering", () => {
+    const frames = Array.from({length: 100}, (_,i) => ({t: i/100, c: 400 + (i%2 ? 20 : -20)}));
+    const r = scoreAttempt(["G"], frames, 1, "hindustani", 45);
+    expect(r.score).toBe(100); expect(r.tip).not.toContain("steady");
+  });
+  it("applies custom tolerance to teacher comparisons", () => {
+    const ref = line([[400, 1]]), you = line([[440, 1]]);
+    expect(compareContours(ref, you, 45).matchPct).toBe(100);
+    expect(compareContours(ref, you, 20).divergences).toHaveLength(1);
+  });
+  it("allows a near-scale held note in alaap without permitting a wrong swara", () => {
+    expect(analyseAlaap(line([[760, 1]]), getRaag("yaman")!, "hindustani", 75).outOfRaag).toHaveLength(0);
+    expect(analyseAlaap(line([[800, 1]]), getRaag("yaman")!, "hindustani", 75).outOfRaag).toHaveLength(1);
   });
 });

@@ -45,3 +45,16 @@ Completed:
 Already satisfied:
 - Homepage has no audio Detector card; its lookup links open Find a Raag.
 - The separate Candidates list is not present on the public site.
+
+## Tradition and human pitch practice
+
+Completed:
+- Tradition-only raag lists, local names and swaras; cross-tradition references only in About.
+- Adjustable deviation replaces volume; explanatory icon and level defaults; selected tolerance used in exercises, teacher comparison and hold feedback.
+- Beat-based speed and audible metronome; target band reflects chosen tolerance.
+- Private signed-in preferences saved in Cloud; guest choices last for the open session.
+- 55 tests pass; browser-verified controls, tradition filters, About, mobile deviation and signed-in save/reload/reset.
+
+Remaining verification:
+- Real voice and acoustic metronome bleed on phone/iPad microphones need device testing; synthetic pitch tests do not establish musical judgment.
+- New Carnatic scale references and existing phrases still need a teacher’s review.

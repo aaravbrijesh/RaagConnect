@@ -1,3 +1,4 @@
+import { clampDeviation } from './settings';
 import type { PitchFrame } from '@/lib/audio/mic';
 import { parseSwara, swaraLabel, tokenForPitchClass, type System } from '@/lib/music/swaras';
 import type { Raag } from '@/lib/music/raags';
@@ -38,8 +39,13 @@ const pcDist = (a: number, b: number) => { const d = (((a - b) % 12) + 12) % 12;
  * Scores a short "hear it, sing it back" attempt.
  * Feedback is on exactly four things: swara accuracy, pitch (cents), steadiness, timing.
  */
-export function scoreAttempt(target: string[], frames: PitchFrame[], beatSec: number, system: System = 'hindustani'): AttemptResult {
-  const segs = segmentNotes(frames, Math.min(0.15, beatSec * 0.4));
+export function scoreAttempt(target: string[], frames: PitchFrame[], beatSec: number, system: System = 'hindustani', deviation = 45): AttemptResult {
+  const tolerance = clampDeviation(deviation);
+  const segs = segmentNotes(frames, Math.min(0.15, beatSec * 0.4)).map(s => {
+    const settled = frames.filter(f => f.t >= s.start + 0.12 && f.t < s.end && f.c !== null).map(f => f.c!);
+    const cents = settled.length ? settled : s.cents;
+    return { ...s, cents, median: median(cents), semitone: Math.round(median(cents) / 100) };
+  });
   // Merge repeated notes the singer held across (S S) only when the target repeats too — keep simple: greedy in-order match.
   const notes: NoteResult[] = [];
   let j = 0;
@@ -59,10 +65,10 @@ export function scoreAttempt(target: string[], frames: PitchFrame[], beatSec: nu
     const wantCents = want * 100;
     let off = s.median - wantCents;
     off = ((off % 1200) + 1800) % 1200 - 600; // octave fold to ±600
-    const correct = bestD === 0;
+    const correct = Math.abs(off) <= tolerance;
     notes.push({
       target: target[i], sung: tokenForPitchClass(s.semitone), correct,
-      centsOff: correct ? Math.round(off) : null,
+      centsOff: Math.round(off),
       steadiness: s.cents.length >= 3 ? Math.round(std(s.cents)) : 0,
       onsetError: Math.round(((s.start - firstOnset) / beatSec - i) * 100) / 100,
     });
@@ -70,37 +76,36 @@ export function scoreAttempt(target: string[], frames: PitchFrame[], beatSec: nu
   const total = target.length;
   const correct = notes.filter((n) => n.correct).length;
   const offs = notes.filter((n) => n.centsOff !== null).map((n) => Math.abs(n.centsOff!));
-  const avgOff = offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : 50;
-  const pitchAccuracy = Math.max(0, Math.round(100 - avgOff * 2));
+  const pitchAccuracy = offs.length ? Math.round(offs.reduce((sum, off) => sum + Math.max(0, 100 - Math.max(0, off - tolerance) * 2), 0) / offs.length) : 0;
   const stds = notes.filter((n) => n.steadiness !== null).map((n) => n.steadiness!);
   const avgStd = stds.length ? stds.reduce((a, b) => a + b, 0) / stds.length : 40;
-  const steadyScore = Math.max(0, 100 - avgStd * 2.5);
+  const steadyScore = Math.max(0, 100 - Math.max(0, avgStd - 25) * 2.5);
   const timings = notes.filter((n) => n.onsetError !== null).map((n) => Math.abs(n.onsetError!));
   const avgTiming = timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 1;
   const timingScore = Math.max(0, 100 - avgTiming * 100);
   const noteScore = (correct / total) * 100;
   const score = Math.round(noteScore * 0.5 + pitchAccuracy * 0.25 + steadyScore * 0.15 + timingScore * 0.1);
   const stars: 1 | 2 | 3 = score >= 80 ? 3 : score >= 55 ? 2 : 1;
-  return { score, stars, notesCorrect: correct, notesTotal: total, pitchAccuracy, notes, tip: pickTip(notes, segs.length, avgTiming, system) };
+  return { score, stars, notesCorrect: correct, notesTotal: total, pitchAccuracy, notes, tip: pickTip(notes, segs.length, avgTiming, system, tolerance) };
 }
 
-function pickTip(notes: NoteResult[], segCount: number, avgTiming: number, system: System): string {
+function pickTip(notes: NoteResult[], segCount: number, avgTiming: number, system: System, tolerance: number): string {
   if (segCount === 0) return "We couldn't hear you yet. Hold the phone a little closer and sing a bit louder.";
-  const missed = notes.find((n) => !n.correct);
+  const missed = notes.find((n) => !n.correct && (n.centsOff === null || Math.abs(n.centsOff) >= 100));
   if (missed) {
     const name = swaraLabel(missed.target, system);
     if (missed.sung === null) return `We didn't hear your ${name}. Take a breath and give it a full beat.`;
     return `That ${name} sounded more like ${swaraLabel(missed.sung, system)}. Listen once more, then try just that note.`;
   }
   const worstPitch = [...notes].filter((n) => n.centsOff !== null).sort((a, b) => Math.abs(b.centsOff!) - Math.abs(a.centsOff!))[0];
-  if (worstPitch && Math.abs(worstPitch.centsOff!) > 25) {
+  if (worstPitch && Math.abs(worstPitch.centsOff!) > tolerance) {
     const name = swaraLabel(worstPitch.target, system);
     return worstPitch.centsOff! < 0
       ? `Your ${name} was a little flat — try a touch higher.`
       : `Your ${name} was a little sharp — try a touch lower.`;
   }
   const shaky = [...notes].filter((n) => n.steadiness !== null).sort((a, b) => b.steadiness! - a.steadiness!)[0];
-  if (shaky && shaky.steadiness! > 20) return `Try to hold your ${swaraLabel(shaky.target, system)} steady, like a straight line.`;
+  if (shaky && shaky.steadiness! > Math.max(30, tolerance)) return `Try to hold your ${swaraLabel(shaky.target, system)} comfortably around its centre.`;
   if (avgTiming > 0.35) return 'Lovely notes! Now try to move to the next note right on the beat.';
   return 'Beautiful! Every note was in place. Try it a little faster next time.';
 }
@@ -120,9 +125,14 @@ export interface AlaapReport {
   focus: { at: number; text: string }[];
 }
 
-export function analyseAlaap(frames: PitchFrame[], raag: Raag, system: System = 'hindustani'): AlaapReport {
+export function analyseAlaap(frames: PitchFrame[], raag: Raag, system: System = 'hindustani', deviation = 45): AlaapReport {
   const allowed = raagPitchClasses(raag);
-  const segs = segmentNotes(frames, 0.2);
+  const segs = segmentNotes(frames, 0.2).map(s => {
+    const pc = ((s.semitone % 12) + 12) % 12;
+    if (allowed.has(pc)) return s;
+    const near = [...allowed].map(p => ({ p, d: Math.abs(((s.median - p * 100) % 1200 + 1800) % 1200 - 600) })).sort((a,b) => a.d - b.d)[0];
+    return near && near.d <= clampDeviation(deviation) ? { ...s, semitone: near.p } : s;
+  });
   const dt = frames.length > 1 ? frames[1].t - frames[0].t : 0.05;
   const voicedSec = frames.filter((f) => f.c !== null).length * dt;
   const byPc = new Map<number, number>();
@@ -180,10 +190,10 @@ export function analyseAlaap(frames: PitchFrame[], raag: Raag, system: System = 
   const worstOut = [...outOfRaag].sort((a, b) => b.seconds - a.seconds)[0];
   if (worstOut) focus.push({ at: worstOut.at, text: `You touched ${swaraLabel(worstOut.token, system)}, which ${raag.name} doesn't use.` });
   const shakyHold = [...holds].sort((a, b) => b.wobble - a.wobble)[0];
-  if (shakyHold && shakyHold.wobble > 15) focus.push({ at: shakyHold.at, text: `Your long ${swaraLabel(shakyHold.token, system)} wavered. Try holding it like a straight line.` });
+  if (shakyHold && shakyHold.wobble > Math.max(30, clampDeviation(deviation))) focus.push({ at: shakyHold.at, text: `Your long ${swaraLabel(shakyHold.token, system)} wavered. Try resting comfortably around its centre.` });
   const shakyGlide = glides.find((g) => !g.smooth);
   if (focus.length < 2 && shakyGlide) focus.push({ at: shakyGlide.at, text: `The slide from ${swaraLabel(shakyGlide.from, system)} to ${swaraLabel(shakyGlide.to, system)} went back and forth. Try one smooth meend.` });
-  if (focus.length < 2 && vadiRank > 3) focus.push({ at: 0, text: `Give ${swaraLabel(raag.vadi, system)} (the vadi) more time — rest on it.` });
+  if (system === 'hindustani' && focus.length < 2 && vadiRank > 3) focus.push({ at: 0, text: `Give ${swaraLabel(raag.vadi, system)} (the vadi) more time — rest on it.` });
   return {
     durationSec: Math.round((frames[frames.length - 1]?.t ?? 0) * 10) / 10,
     voicedSec: Math.round(voicedSec * 10) / 10,

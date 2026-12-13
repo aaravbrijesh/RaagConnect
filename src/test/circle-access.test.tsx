@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   reflections: vi.fn(),
   updatePreference: vi.fn(),
 }));
+vi.mock('@/hooks/usePracticeSettings', () => ({ usePracticeSettings: () => [{ system: 'hindustani', raag: 'yaman' }, vi.fn()] }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: state.user }) }));
 vi.mock('@/components/learning/LearningLayout', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

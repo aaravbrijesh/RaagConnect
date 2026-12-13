@@ -1,40 +1,43 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { RAAGS, CORE_RAAGS, raagDisplayName } from '@/lib/music/raags';
+import { raagsForSystem, raagDisplayName } from '@/lib/music/raags';
 import { SA_OPTIONS, type SaName } from '@/lib/music/swaras';
 import { hasRealisticTanpura } from '@/lib/audio/tanpura';
 import type { PracticeSettings } from '@/hooks/usePracticeSettings';
+import DeviationControl from './DeviationControl';
+import TempoControl from './TempoControl';
 import { Volume2, VolumeX } from 'lucide-react';
 
-interface Props { s: PracticeSettings; update: (p: Partial<PracticeSettings>) => void; tanpura: { playing: boolean; toggle: () => void }; compact?: boolean; allRaags?: boolean }
+interface Props { s: PracticeSettings; update: (p: Partial<PracticeSettings>) => void; tanpura: { playing: boolean; toggle: () => void }; compact?: boolean; allRaags?: boolean; freeSinging?: boolean; disabled?: boolean }
 
-export default function PracticeControls({ s, update, tanpura, compact, allRaags }: Props) {
-  const list = allRaags ? RAAGS : CORE_RAAGS;
+export default function PracticeControls({ s, update, tanpura, compact, allRaags, freeSinging, disabled }: Props) {
+  const candidates = raagsForSystem(s.system);
+  const core = candidates.filter(r => r.core);
+  const list = allRaags || !core.length ? candidates : candidates.filter(r => r.core || r.slug === s.raag);
   const realistic = hasRealisticTanpura(s.sa);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label>System</Label>
+          <Label>Tradition</Label>
           <Select value={s.system} onValueChange={(v) => update({ system: v as PracticeSettings['system'] })}>
-            <SelectTrigger className="h-12 text-base"><SelectValue /></SelectTrigger>
+            <SelectTrigger disabled={disabled} aria-label="Tradition" className="h-12 text-base"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="hindustani">Hindustani</SelectItem><SelectItem value="carnatic">Carnatic</SelectItem></SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
           <Label>Raag</Label>
           <Select value={s.raag} onValueChange={(v) => update({ raag: v })}>
-            <SelectTrigger className="h-12 text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>{list.map((r) => <SelectItem key={r.slug} value={r.slug}>{raagDisplayName(r, s.system)}{s.system === 'carnatic' ? ` (${r.name})` : r.core ? ` / ${r.carnatic.split(' (')[0].split(' / ')[0]}` : ''}</SelectItem>)}</SelectContent>
+            <SelectTrigger disabled={disabled} aria-label="Raag" className="h-12 text-base"><SelectValue /></SelectTrigger>
+            <SelectContent>{list.map((r) => <SelectItem key={r.slug} value={r.slug}>{raagDisplayName(r, s.system)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
           <Label>Sa (shruti)</Label>
           <Select value={s.sa} onValueChange={(v) => update({ sa: v as SaName })}>
-            <SelectTrigger className="h-12 text-base"><SelectValue /></SelectTrigger>
+            <SelectTrigger disabled={disabled} aria-label="Sa (shruti)" className="h-12 text-base"><SelectValue /></SelectTrigger>
             <SelectContent>{SA_OPTIONS.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -53,8 +56,8 @@ export default function PracticeControls({ s, update, tanpura, compact, allRaags
         </div>
         {!realistic && !compact && <p className="text-xs text-muted-foreground">Realistic (recorded) tanpura is coming soon for this Sa. You're hearing the light tanpura.</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-2"><Label className="text-xs">Volume</Label><Slider value={[s.tanpuraVolume]} min={0} max={1} step={0.05} onValueChange={([v]) => update({ tanpuraVolume: v })} /></div>
-          <div className="space-y-2"><Label className="text-xs">Tempo</Label><Slider value={[s.tanpuraTempo]} min={0.6} max={1.5} step={0.05} onValueChange={([v]) => update({ tanpuraTempo: v })} /></div>
+          <DeviationControl s={s} update={update} disabled={disabled} />
+          {!freeSinging && <TempoControl s={s} update={update} disabled={disabled} />}
         </div>
       </div>
     </div>

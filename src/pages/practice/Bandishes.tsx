@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserRoles } from '@/hooks/useUserRoles';
-import { RAAGS, getRaag } from '@/lib/music/raags';
+import { raagsForSystem, getRaag, raagDisplayName } from '@/lib/music/raags';
+import { usePracticeSettings } from '@/hooks/usePracticeSettings';
 import { TAALS, getTaal, LAYA_LABEL } from '@/lib/music/taals';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus } from 'lucide-react';
@@ -20,6 +21,8 @@ import { ArrowLeft, Plus } from 'lucide-react';
 const empty = { title: '', raag: 'yaman', taal: 'teentaal', laya: 'drut', khayal_type: 'chota', tempo_bpm: 160, mukhda_beat: 9, sthayi_devanagari: '', sthayi_translit: '', antara_devanagari: '', antara_translit: '', notes: '' };
 
 export default function Bandishes() {
+  const [s] = usePracticeSettings();
+  const raags = raagsForSystem(s.system);
   const [params, setParams] = useSearchParams();
   const raagFilter = params.get('raag') ?? 'all';
   const { user } = useAuth();
@@ -57,13 +60,13 @@ export default function Bandishes() {
           <div><h1 className="text-3xl font-bold">Bandish Library</h1><p className="text-muted-foreground">Pick a bandish to practise with tanpura and tabla.</p></div>
           <Select value={raagFilter} onValueChange={(v) => setParams((p) => { if (v === 'all') p.delete('raag'); else p.set('raag', v); return p; })}>
             <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="all">All raags</SelectItem>{RAAGS.map((r) => <SelectItem key={r.slug} value={r.slug}>{r.name}</SelectItem>)}</SelectContent>
+            <SelectContent><SelectItem value="all">All raags</SelectItem>{raags.map((r) => <SelectItem key={r.slug} value={r.slug}>{raagDisplayName(r, s.system)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         {isLoading && <p className="text-muted-foreground">Loading…</p>}
         {error && <p className="text-destructive">Couldn't load bandishes.</p>}
         <div className="space-y-3">
-          {data?.map((b) => (
+          {data?.filter(b => raags.some(r => r.slug === getRaag(b.raag)?.slug)).map((b) => (
             <div key={b.id} className="rounded-2xl border bg-card p-5"><Link to={`/practice/bandish/${b.id}`} className="block hover:text-primary">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-semibold">{b.title}</h2>
@@ -74,7 +77,7 @@ export default function Bandishes() {
               {b.sthayi_devanagari && <p className="mt-2 text-base">{b.sthayi_devanagari}</p>}
             </Link>{(isAdmin || b.created_by === user?.id) && <Button variant="outline" className="mt-3" onClick={() => { setEditId(b.id); setForm({ title:b.title,raag:b.raag,taal:b.taal,laya:b.laya,khayal_type:b.khayal_type,tempo_bpm:b.tempo_bpm,mukhda_beat:b.mukhda_beat,sthayi_devanagari:b.sthayi_devanagari??'',sthayi_translit:b.sthayi_translit??'',antara_devanagari:b.antara_devanagari??'',antara_translit:b.antara_translit??'',notes:b.notes??'' }); setOpen(true); }}>Edit bandish</Button>}</div>
           ))}
-          {data?.length === 0 && <p className="text-muted-foreground">No bandishes for this raag yet.</p>}
+          {data && !data.some(b => raags.some(r => r.slug === getRaag(b.raag)?.slug)) && <p className="text-muted-foreground">No bandishes for this raag yet.</p>}
         </div>
 
         {canAdd && (
@@ -84,7 +87,7 @@ export default function Bandishes() {
                 <h2 className="text-lg font-semibold">{editId ? "Edit bandish" : "Add a bandish"}</h2>
                 <div className="space-y-1"><Label htmlFor="bt">Title</Label><Input id="bt" required value={form.title} onChange={f('title')} /></div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="space-y-1"><Label>Raag</Label><Select value={form.raag} onValueChange={(v) => setForm({ ...form, raag: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{RAAGS.map((r) => <SelectItem key={r.slug} value={r.slug}>{r.name}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-1"><Label>Raag</Label><Select value={form.raag} onValueChange={(v) => setForm({ ...form, raag: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{raags.map((r) => <SelectItem key={r.slug} value={r.slug}>{raagDisplayName(r, s.system)}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-1"><Label>Taal</Label><Select value={form.taal} onValueChange={(v) => setForm({ ...form, taal: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{TAALS.map((t) => <SelectItem key={t.id} value={t.id}>{t.name} ({t.beats})</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-1"><Label>Laya</Label><Select value={form.laya} onValueChange={(v) => setForm({ ...form, laya: v, khayal_type: v === 'vilambit' ? 'bada' : 'chota' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(LAYA_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-1"><Label htmlFor="bpm">Tempo (bpm)</Label><Input id="bpm" type="number" min={20} max={400} value={form.tempo_bpm} onChange={f('tempo_bpm')} /></div>

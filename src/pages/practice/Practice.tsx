@@ -10,7 +10,7 @@ import { useTanpura } from '@/hooks/useTanpura';
 import { EXERCISES, type Level } from '@/lib/music/exercises';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyAssignments } from '@/hooks/useMyClasses';
-import { getRaag } from '@/lib/music/raags';
+import { getRaag, raagDisplayName } from '@/lib/music/raags';
 import { assignmentPath } from '@/lib/practice/progress';
 import { BarChart3, ChevronRight, Headphones, ClipboardList } from 'lucide-react';
 
@@ -30,7 +30,7 @@ export default function Practice() {
   const tanpura = useTanpura(s);
   const { user } = useAuth();
   const { data: assignments } = useMyAssignments(user?.id);
-  const list = EXERCISES.filter((e) => e.levels.includes(s.level));
+  const list = EXERCISES.filter((e) => e.levels.includes(s.level) && !(s.system === 'carnatic' && e.id === 'bandish'));
   const due = (assignments ?? []).slice(0, 3);
   return (
     <div className="min-h-screen bg-background">
@@ -78,7 +78,7 @@ export default function Practice() {
             <Link key={e.id} to={exercisePath(e.id)} className="group rounded-2xl border bg-card p-5 min-h-28 flex flex-col justify-between hover:border-primary transition">
               <div>
                 <h3 className="text-xl font-semibold">{s.system === 'carnatic' && e.carnaticTitle ? e.carnaticTitle : e.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{e.blurb}</p>
+                <p className="text-sm text-muted-foreground mt-1">{s.system === 'carnatic' ? e.blurb.replace('Sa Re Ga, Re Ga Ma', 'Sa Ri Ga, Ri Ga Ma').replace('pakad', 'reference phrase') : e.blurb}</p>
               </div>
               <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">Start <ChevronRight className="h-4 w-4" /></span>
             </Link>
@@ -87,7 +87,7 @@ export default function Practice() {
 
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="outline" size="lg" className="gap-2"><Link to="/progress"><BarChart3 className="h-5 w-5" /> My progress</Link></Button>
-          <Button asChild variant="ghost" size="lg"><Link to={`/raags/${s.raag}`}>About {getRaag(s.raag)?.name}</Link></Button>
+          <Button asChild variant="ghost" size="lg"><Link to={`/raags/${s.raag}`}>About {raagDisplayName(getRaag(s.raag)!, s.system)}</Link></Button>
           {s.level !== 'beginner' && <Badge variant="secondary" className="self-center">Advanced results show facts only — artistry needs your teacher.</Badge>}
         </div>
       </main>
