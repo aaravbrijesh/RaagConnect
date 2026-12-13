@@ -49,6 +49,7 @@ Already satisfied:
 ## Tradition and human pitch practice
 
 Completed:
+- All levels show the full tradition-specific raag catalog alphabetically; no beginner-only subset.
 - Tradition-only raag lists, local names and swaras; cross-tradition references only in About.
 - Adjustable deviation replaces volume; explanatory icon and level defaults; selected tolerance used in exercises, teacher comparison and hold feedback.
 - Beat-based speed and audible metronome; target band reflects chosen tolerance.

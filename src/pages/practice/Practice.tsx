@@ -53,7 +53,7 @@ export default function Practice() {
           ))}
         </div>
 
-        <PracticeControls s={s} update={update} tanpura={tanpura} allRaags={s.level !== 'beginner'} />
+        <PracticeControls s={s} update={update} tanpura={tanpura} />
 
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Headphones className="h-4 w-4" /> Headphones help the app hear only your voice.</p>
 

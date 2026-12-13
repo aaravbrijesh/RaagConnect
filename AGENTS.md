@@ -18,5 +18,5 @@
 
 - Practice preferences are account-scoped in practice_preferences; guest choices stay in memory, avoiding cross-account leakage and retaining signed-in settings across devices.
 - Deviation defaults, bounds and metronome beat duration live in lib/practice/settings.ts; scoring and graphs use the chosen tolerance, so feedback matches the visible target band.
-- raagsForSystem is the shared learner catalog filter; Carnatic scale references are separate entries rather than relabelled Hindustani pakads, preventing mixed teaching notation.
+- raagsForSystem provides the full learner catalog sorted by local display name at every level; Carnatic scale references are separate entries rather than relabelled Hindustani pakads, preventing mixed teaching notation.
 - Metronome clicks use lib/audio/metronome.ts; real tabla stays separate and sampled.

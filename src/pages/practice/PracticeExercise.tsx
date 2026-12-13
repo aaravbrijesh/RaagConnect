@@ -185,7 +185,7 @@ export default function PracticeExercise() {
 
         <details className="rounded-xl border bg-card p-4">
           <summary className="cursor-pointer font-medium">Raag, Sa and tanpura</summary>
-          <div className="pt-4"><PracticeControls s={s} update={update} tanpura={tanpura} compact allRaags disabled={phase === 'singing' || phase === 'listening'} /></div>
+          <div className="pt-4"><PracticeControls s={s} update={update} tanpura={tanpura} compact disabled={phase === 'singing' || phase === 'listening'} /></div>
         </details>
         {user && classes && classes.length > 0 && (
           <div className="flex items-center gap-2"><Switch id="share" checked={shareAudio} onCheckedChange={setShareAudio} /><Label htmlFor="share">Save my recording so my teacher can hear it</Label></div>

@@ -105,7 +105,7 @@ export default function AlaapPractice() {
           <h1 className="text-3xl font-bold">{s.system === 'carnatic' ? 'Alapana' : 'Alaap'} Practice</h1>
           <p className="text-muted-foreground">{raagDisplayName(raag, s.system)} · Sa = {s.sa} · tanpura only, no beat. Sing freely for 1–5 minutes.</p>
         </header>
-        {!recording && !report && <PracticeControls s={s} update={update} tanpura={tanpura} allRaags freeSinging />}
+        {!recording && !report && <PracticeControls s={s} update={update} tanpura={tanpura} freeSinging />}
 
         <div className="flex flex-wrap items-center gap-3">
           {recording ? (

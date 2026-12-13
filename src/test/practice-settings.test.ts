@@ -28,6 +28,11 @@ describe('practice preferences', () => {
     const slug = raagForSystem('yaman', 'carnatic');
     expect(slug).not.toBe('yaman'); expect(raagsForSystem('carnatic').some(r => r.slug === slug)).toBe(true);
   });
+  it.each(['hindustani', 'carnatic'] as const)('sorts the complete %s catalog by local name', system => {
+    const names = raagsForSystem(system).map(r => raagDisplayName(r, system));
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
+    expect(raagsForSystem(system).some(r => !r.core)).toBe(true);
+  });
   it('resolves native names before cross-tradition aliases', () => {
     expect(getRaag('Kalyani')?.slug).toBe('kalyani');
   });

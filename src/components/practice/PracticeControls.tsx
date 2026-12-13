@@ -10,12 +10,10 @@ import DeviationControl from './DeviationControl';
 import TempoControl from './TempoControl';
 import { Volume2, VolumeX } from 'lucide-react';
 
-interface Props { s: PracticeSettings; update: (p: Partial<PracticeSettings>) => void; tanpura: { playing: boolean; toggle: () => void }; compact?: boolean; allRaags?: boolean; freeSinging?: boolean; disabled?: boolean }
+interface Props { s: PracticeSettings; update: (p: Partial<PracticeSettings>) => void; tanpura: { playing: boolean; toggle: () => void }; compact?: boolean; freeSinging?: boolean; disabled?: boolean }
 
-export default function PracticeControls({ s, update, tanpura, compact, allRaags, freeSinging, disabled }: Props) {
-  const candidates = raagsForSystem(s.system);
-  const core = candidates.filter(r => r.core);
-  const list = allRaags || !core.length ? candidates : candidates.filter(r => r.core || r.slug === s.raag);
+export default function PracticeControls({ s, update, tanpura, compact, freeSinging, disabled }: Props) {
+  const list = raagsForSystem(s.system);
   const realistic = hasRealisticTanpura(s.sa);
   return (
     <div className="space-y-4">

@@ -230,7 +230,8 @@ export const RAAGS: Raag[] = [
 ];
 
 export function raagsForSystem(system: 'hindustani' | 'carnatic') {
-  return RAAGS.filter(r => r.shared || (r.system ?? 'hindustani') === system);
+  return RAAGS.filter(r => r.shared || (r.system ?? 'hindustani') === system)
+    .sort((a, b) => raagDisplayName(a, system).localeCompare(raagDisplayName(b, system), 'en', { sensitivity: 'base' }));
 }
 
 export const CORE_RAAGS = RAAGS.filter((r) => r.core);
