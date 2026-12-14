@@ -76,3 +76,10 @@ Remaining before store release:
 - Production sync uses https://raagconnect.com to preserve existing OAuth; native deep-link OAuth is needed before a self-contained bundled release.
 - Real iPhone/iPad microphone, acoustic metronome bleed, native sign-in return and purchases remain unverified.
 - Store links remain unavailable until the real App Store and Play Store listings exist.
+
+## Project monitoring fixes (Dec 14)
+
+Completed:
+- Public class lists and details now use a narrow teacher-name lookup without exposing private profile fields; signed-out list and detail browser checks passed and the temporary listing was removed.
+- Class calendar loading now reads the saved private calendar link and reports lookup failures; the deployed calendar function returned real available times.
+- All 68 tests pass and both monitoring findings are resolved as fixed.

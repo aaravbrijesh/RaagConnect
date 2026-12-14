@@ -78,12 +78,11 @@ export default function Classes() {
       if (error) throw error;
 
       const userIds = [...new Set(data?.map((c) => c.user_id) || [])];
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('user_id, full_name')
-        .in('user_id', userIds);
+      const { data: teacherNames, error: teacherNamesError } = await supabase
+        .rpc('get_public_teacher_names', { _teacher_ids: userIds });
+      if (teacherNamesError) throw teacherNamesError;
 
-      const nameMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
+      const nameMap = new Map(teacherNames.map((teacher) => [teacher.user_id, teacher.full_name]));
 
       setClasses(
         (data || [])

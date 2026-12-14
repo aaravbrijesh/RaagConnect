@@ -1940,6 +1940,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      get_public_teacher_names: {
+        Args: { _teacher_ids: string[] }
+        Returns: {
+          full_name: string
+          user_id: string
+        }[]
+      }
       join_practice_class: {
         Args: { _code: string; _display_name?: string }
         Returns: string

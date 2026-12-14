@@ -64,6 +64,13 @@
       "when": 1797120517349,
       "tag": "0008_practice_preferences_without_profile_requirement",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797279977390,
+      "tag": "0009_public_class_teacher_names",
+      "breakpoints": true
     }
   ]
 }

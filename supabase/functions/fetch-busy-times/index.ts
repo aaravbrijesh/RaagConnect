@@ -106,21 +106,29 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
-    // Only select ical_url - don't expose other data
-    const { data: cls, error } = await supabase
-      .from('classes')
+    // Only select the private calendar URL - don't expose other data
+    const { data: privateSettings, error } = await supabase
+      .from('class_private_settings')
       .select('ical_url')
-      .eq('id', class_id)
-      .single();
+      .eq('class_id', class_id)
+      .maybeSingle();
 
-    if (error || !cls?.ical_url) {
+    if (error) {
+      console.error('Failed to load class calendar settings:', error);
+      return new Response(JSON.stringify({ slots: [], busy_times: [], error: 'Failed to load calendar settings' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!privateSettings?.ical_url) {
       return new Response(JSON.stringify({ slots: [], busy_times: [] }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
     // Convert Google Calendar sharing links to iCal feed URLs
-    let icalUrl = cls.ical_url;
+    let icalUrl = privateSettings.ical_url;
     const cidMatch = icalUrl.match(/[?&]cid=([A-Za-z0-9+/=]+)/);
     if (cidMatch) {
       try {

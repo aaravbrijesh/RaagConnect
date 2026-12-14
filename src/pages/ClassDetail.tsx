@@ -87,8 +87,10 @@ export default function ClassDetail() {
       setAvailability(availData || []);
       setExistingBookings(bookingsData || []);
 
-      const { data: profile } = await supabase.from('profiles').select('full_name').eq('user_id', classData.user_id).maybeSingle();
-      setTeacherName(profile?.full_name || '');
+      const { data: teacherNames, error: teacherNamesError } = await supabase
+        .rpc('get_public_teacher_names', { _teacher_ids: [classData.user_id] });
+      if (teacherNamesError) throw teacherNamesError;
+      setTeacherName(teacherNames[0]?.full_name || '');
 
       if (user) {
         setBookingEmail(user.email || '');
